@@ -2,7 +2,7 @@
 
 ## FreeCAD no dock e tema escuro — feature/freecad-dark-dock
 
-FreeCAD substitui Configurações na posição 4 do dock, incluindo ícone, lançamento e foco de janela existente. Configurações permanece acessível na central de controles da barra superior. Testes de catálogo, ícones, lançamento e microfone atualizados para o novo acesso; 54 testes release/headless passaram. Preferência escura do usuário aplicada via GSettings e configurações GTK 3/4; tema nativo FreeCAD Dark validado em instância de teste. Instalação e aplicação final no FreeCAD serão registradas após os checks.
+FreeCAD substitui Configurações na posição 4 do dock, incluindo ícone, lançamento e foco de janela existente. Configurações permanece acessível na central de controles da barra superior. Testes de catálogo, ícones, lançamento e microfone atualizados para o novo acesso; 54 testes release/headless passaram. Preferência escura do usuário aplicada via GSettings e configurações GTK 3/4; tema nativo FreeCAD Dark validado em instância de teste. Instalado `jlinux-desktop-git 0.5.0.r159.g1702559-1`, com 34 arquivos sem ausências; 54 checks do pacote passaram após sincronizar o teste de fechamento do painel. Backup em `/var/backups/jlinux-before-freecad-dock-68854a7/`; preferências anteriores em `~/.local/share/jlinux/backups/dark-theme-20261130/`. PR #136. Dock e novo acesso às configurações entram no próximo login. Tema FreeCAD ainda pendente: a instância atual está em edição (`getInEdit()`), e o FreeCAD desabilita a troca de tema nesse estado; nenhuma edição/documento foi encerrada. Usuário consultado para concluir a operação antes de aplicar o tema.
 
 ## Maximização e tela cheia — fix/window-maximize-fullscreen
 
