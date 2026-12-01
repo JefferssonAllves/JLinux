@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """Exercise microphone buttons with private audio fixtures; never open real audio devices."""
 import json
-import math
 import os
 from pathlib import Path
 import runpy
-import signal
-import socket
 import subprocess
 import sys
 import tempfile
@@ -54,13 +51,9 @@ with wave.open(sys.argv[-1],'rb') as audio:assert audio.getnframes()==384000
     def click(x, y):
         subprocess.run([pointer, str(round(dx + x * scale)), str(round(dy + y * scale))], env=env, check=True, timeout=4)
     def open_settings():
-        before = log().count('Dock circular aberto.')
-        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as ctl:
-            ctl.sendto(b'show', str(root / 'jlinux-shell-control'))
-        wait(lambda: log().count('Dock circular aberto.') > before, processes, 'dock')
+        subprocess.run([pointer,'1260','20'],env=env,check=True,timeout=4)
         time.sleep(.25)
-        angle = math.radians(-90 + 4 * 360 / 10)
-        click(836 + 250 * math.cos(angle), 469 + 250 * math.sin(angle))
+        click(1400,510)
         click(450, 575)
     def action(x, expected):
         before = log().count(expected)
@@ -121,8 +114,8 @@ with wave.open(sys.argv[-1],'rb') as audio:assert audio.getnframes()==384000
             mode.write_text('hold'); count = len(recorded())
             action(800, 'Teste de microfone: gravando.')
             wait(lambda: len(recorded()) > count, processes, 'pending recording')
-            last = recorded()[-1]; path = Path(last[0][-1]); click(1335, 180)
-            wait(lambda: gone(last[1]) and not path.parent.exists(), processes, 'close cancels and deletes recording')
+            last = recorded()[-1]; path = Path(last[0][-1]); closed = log().count('Painel de controle fechado.'); click(1335, 180)
+            wait(lambda: gone(last[1]) and not path.parent.exists() and log().count('Painel de controle fechado.') > closed, processes, 'close cancels and deletes recording')
             open_settings(); mode.write_text('hold'); count = len(recorded())
             action(800, 'Teste de microfone: gravando.')
             wait(lambda: len(recorded()) > count, processes, 'shutdown recording')

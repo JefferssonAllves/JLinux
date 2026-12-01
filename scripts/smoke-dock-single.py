@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='jlinux-dock-single-') as directory:
    wait(lambda:'JLinux compositor pronto:' in log(),processes,'ready')
    env['WAYLAND_DISPLAY']=next(p.name for p in root.glob('wayland-*') if p.is_socket())
    assert (root/'jlinux-window-control').stat().st_mode&0o777==0o600
-   apps=((0,'brave-browser'),(1,'org.jlinux.Terminal'),(2,'org.jlinux.Neovim'),(3,'org.jlinux.Files'),(5,'org.vinegarhq.Sober'),(6,'org.godotengine.Godot'),(7,'org-spotube-spotube-MainKt'),(8,'brave-web.whatsapp.com__-Default'),(9,'brave-www.netflix.com__-Default'))
+   apps=((0,'brave-browser'),(1,'org.jlinux.Terminal'),(2,'org.jlinux.Neovim'),(3,'org.jlinux.Files'),(4,'org.freecad.FreeCAD'),(5,'org.vinegarhq.Sober'),(6,'org.godotengine.Godot'),(7,'org-spotube-spotube-MainKt'),(8,'brave-web.whatsapp.com__-Default'),(9,'brave-www.netflix.com__-Default'))
    for index,appid in apps:
     title=f'Dock-{index}'
     client=subprocess.Popen([foot,'--config=/dev/null','--app-id='+appid,'--title='+title,'sh'],env=env,stdout=out,stderr=out);processes.append(client)
@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory(prefix='jlinux-dock-single-') as directory:
    wait(lambda:len(calls.read_text().splitlines())==3,processes,'Roblox launch')
    time.sleep(.2);assert len(calls.read_text().splitlines())==3,'duplicate Roblox launch'
    with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as s:
-    for command in (b'',b'\xff',b'\x04',b'\x01\x01'):s.sendto(command,str(root/'jlinux-window-control'))
+    for command in (b'',b'\xff',b'\x0a',b'\x01\x01'):s.sendto(command,str(root/'jlinux-window-control'))
    time.sleep(.1);assert server.poll() is None
  except Exception:
   print(log(),file=sys.stderr);raise

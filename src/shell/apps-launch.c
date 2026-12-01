@@ -8,7 +8,7 @@ static const struct {const char *name, *desktop, *icon;} apps[] = {
     {"Terminal", "foot.desktop", "foot"},
     {"Neovim", "Neovim-Code.desktop", "nvim"},
     {"Arquivos", "org.jlinux.Files.desktop", "system-file-manager"},
-    {"Configurações", NULL, "preferences-system"},
+    {"FreeCAD", "org.freecad.FreeCAD.desktop", "org.freecad.FreeCAD"},
     {"Roblox", "org.vinegarhq.Sober.desktop", "org.vinegarhq.Sober"},
     {"Godot", "org.godotengine.Godot.desktop", "godot"},
     {"Spotube", "com.github.KRTirtho.Spotube.desktop", "org.jlinux.Spotube"},
@@ -25,6 +25,7 @@ bool dock_app_matches(int index,const char *id,const char *title){
     if(index == 1){return !strcmp(id,"org.jlinux.Terminal")||!strcmp(id,"foot");}
     if(index == 2){return !strcmp(id,"org.jlinux.Neovim")||!strcmp(id,"nvim")||!strcmp(id,"Neovim-Code");}
     if(index == 3){return !strcmp(id,"org.jlinux.Files");}
+    if(index == 4){return !g_ascii_strcasecmp(id,"FreeCAD")||!g_ascii_strcasecmp(id,"org.freecad.FreeCAD");}
     if(index == 5){return !strcmp(id,"org.vinegarhq.Sober")||!g_ascii_strcasecmp(id,"sober");}
     if(index == 6){return !g_ascii_strcasecmp(id,"org.godotengine.Godot")||!g_ascii_strcasecmp(id,"Godot");}
     if(index == 7){char *lower=g_ascii_strdown(id,-1);bool match=strstr(lower,"spotube")!=NULL;g_free(lower);return match;}
@@ -34,7 +35,7 @@ bool dock_app_matches(int index,const char *id,const char *title){
 }
 static void reset_signals(gpointer data) { (void)data; sigset_t empty; sigemptyset(&empty); sigprocmask(SIG_SETMASK, &empty, NULL); }
 bool dock_app_launch(int index, GError **error) {
-    if (index < 0 || index >= DOCK_APP_COUNT || index == 4) { return false; }
+    if (index < 0 || index >= DOCK_APP_COUNT) { return false; }
     if (index == 1) {
         char *terminal[] = {"foot", "--term=xterm-256color", "--title=JLinux Terminal", "--app-id=org.jlinux.Terminal", NULL};
         return g_spawn_async(NULL, terminal, NULL, G_SPAWN_SEARCH_PATH, reset_signals, NULL, NULL, error);

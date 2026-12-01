@@ -521,11 +521,10 @@ static void controls(struct futurista *s, cairo_t *cr, int width, int height) {
     cairo_stroke(cr);
     text(cr, "Dispositivos", 1223, 445, 19, true, 0xffffff);
     material(cr, 1221, 474, 416, 76, 24, false, s->glass);
-    line_icon(cr, 7, 1245, 496, 32, 0xffffff);
-    text(cr, "Exibição", 1302, 493, 17, false, 0xffffff);
-    char display[64];
-    snprintf(display, sizeof(display), "%d × %d", width, height);
-    text(cr, display, 1302, 518, 14, false, 0xd2d8ee);
+    line_icon(cr, 13, 1245, 496, 32, 0xffffff);
+    text(cr, "Configurações", 1302, 493, 17, false, 0xffffff);
+    text(cr, "Sistema e aparência", 1302, 518, 14, false, 0xd2d8ee);
+    (void)width; (void)height;
     text(cr, "›", 1603, 493, 30, false, 0xffffff);
     const char *power[] = {"Encerrar", "Reiniciar", "Desligar"};
     for (int i = 0; i < 3; i++) {
@@ -611,7 +610,7 @@ void futurista_overlay(struct futurista *s, cairo_t *cr, int width, int height, 
     }
     app_icon(s, cr, s->selected, 788, 385, 96);
     centered_text(cr,dock_app_name(s->selected),491,25,true,0xffffff);
-    centered_text(cr,s->selected==0?"Navegador Web":s->selected==2?"Editor de código":s->selected==4?"Abrir configurações":"Abrir aplicativo",525,17,false,0xb6b5d1);
+    centered_text(cr,s->selected==0?"Navegador Web":s->selected==2?"Editor de código":"Abrir aplicativo",525,17,false,0xb6b5d1);
     cairo_restore(cr);
 }
 double futurista_volume_at(double x, int width, int height) {
