@@ -378,18 +378,31 @@ static bool maximize_area(struct view *view, struct wlr_box *area) {
     area->height -= JLINUX_FRAME_HEADER + JLINUX_FRAME_BORDER;
     return area->width > 0 && area->height > 0;
 }
+static struct wlr_box view_geometry(struct view *view) {
+    int width=view->frame_width, height=view->frame_height;
+    /* State requests can be batched before the client commits its new dimensions. */
+    if(width<=0 || height<=0 || view->xdg->scheduled.width!=view->xdg->current.width || view->xdg->scheduled.height!=view->xdg->current.height){
+        width=view->xdg->scheduled.width; height=view->xdg->scheduled.height;
+    }
+    return (struct wlr_box){view->tree->node.x,view->tree->node.y,width,height};
+}
 static void set_maximized(struct view *view, bool maximized) {
     cancel_snap(view);
-    if (!view->xdg->base->initialized || view->is_fullscreen) { return; }
+    if (!view->xdg->base->initialized) { return; }
+    if (view->is_fullscreen) {
+        if(maximized && !view->maximized){view->restore=view->fullscreen_restore;}
+        if(!maximized && view->maximized){view->fullscreen_restore=view->restore;}
+        view->maximized=maximized;
+        wlr_xdg_toplevel_set_maximized(view->xdg,maximized);
+        return;
+    }
     struct wlr_box area;
     if (maximized && !maximize_area(view, &area)) {
         wlr_xdg_surface_schedule_configure(view->xdg->base); return;
     }
     if(maximized){area.x-=JLINUX_FRAME_BORDER;area.width+=2*JLINUX_FRAME_BORDER;area.height+=JLINUX_FRAME_BORDER;}
     if (maximized && !view->maximized) {
-        view->restore = (struct wlr_box){view->tree->node.x, view->tree->node.y,
-            view->frame_width > 0 ? view->frame_width : view->xdg->scheduled.width,
-            view->frame_height > 0 ? view->frame_height : view->xdg->scheduled.height};
+        view->restore = view_geometry(view);
     }
     if (!maximized && view->maximized) {
         area = view->restore;
@@ -665,10 +678,9 @@ static void fullscreen_requested(struct wl_listener *listener, void *data) {
     if (!view->xdg->base->initialized) { return; }
     bool enabled = view->xdg->requested.fullscreen;
     bool changed = view->is_fullscreen != enabled;
+    if(!enabled && !changed){wlr_xdg_toplevel_set_fullscreen(view->xdg,false);return;}
     if (enabled && !view->is_fullscreen) {
-        view->fullscreen_restore = (struct wlr_box){view->tree->node.x, view->tree->node.y,
-            view->frame_width > 0 ? view->frame_width : view->xdg->scheduled.width,
-            view->frame_height > 0 ? view->frame_height : view->xdg->scheduled.height};
+        view->fullscreen_restore = view_geometry(view);
     }
     if (view->owner->grabbed == view) { end_grab(view->owner); }
     view->is_fullscreen = enabled;
