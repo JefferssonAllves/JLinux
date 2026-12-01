@@ -1,5 +1,9 @@
 # Plano central do JLinux
 
+## Maximização e tela cheia — fix/window-maximize-fullscreen
+
+Corrige pedidos de maximização/restauração descartados durante tela cheia, captura do tamanho anterior em pedidos agrupados antes de commit e restauração indevida ao repetir unset_fullscreen. Mantém os tamanhos solicitados inicialmente e os caminhos de botões, atalhos e encaixe. Novo teste xdg-shell reproduziu a perda de estado na versão anterior e passou após a correção. 54 testes release/headless passaram; Qt 6.12 e FreeCAD 1.1.4 reais também passaram em sessões headless isoladas pelo ciclo normal (1000×600), maximizada (1280×684), tela cheia (1280×720), maximizada e normal. Isso não comprova ausência de todos os bugs de janelas nem valida renderização GPU. Os 54 checks do pacote também passaram. Instalado `jlinux-desktop-git 0.5.0.r156.g8f2954b-1`, com 34 arquivos sem ausências e backup em `/var/backups/jlinux-before-window-states-8f2954b/`. PR #135. A janela principal do FreeCAD na sessão ativa foi maximizada pelo atalho; a correção do compositor será ativada no próximo login, sem encerrar aplicativos.
+
 ## Teste de microfone — feature/microphone-test
 
 Configurações → Microfone contém Gravar (8 segundos) e Reproduzir. Usa a entrada e saída padrão do PipeWire, arquivo temporário privado, feedback de operação e bloqueio de cliques concorrentes. Fechar a tela/trocar de seção durante a operação cancela o teste; fechar o shell remove o áudio. 53 testes release/headless passaram, incluindo fixtures de falha, repetição e limpeza; prévia nativa inspecionada. Os 53 checks do pacote também passaram. Instalado `jlinux-desktop-git 0.5.0.r154.gebdc3f0-1` (34 arquivos sem ausências); prévia do binário instalado validada. Backup em `/var/backups/jlinux-before-microphone-ebdc3f0/`. PR #134, dependente do #133. Ativação no próximo login; sessão atual preservada. Áudio físico pelos botões ainda não validado.
