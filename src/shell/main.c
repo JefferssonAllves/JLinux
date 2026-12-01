@@ -414,17 +414,16 @@ static void toggle_launcher(struct app *app, bool controls) {
     app->futurista.message[0] = 0;
     fprintf(stderr,"%s\n",controls?"Painel de controle aberto.":"Dock circular aberto.");
 }
+static void open_settings(struct app *app) {
+    if(app->launcher.wl){destroy_launcher(app);}
+    toggle_launcher(app,true);
+    app->futurista.settings_open=true;
+    app->futurista.settings_category=0;
+    app->launcher.dirty=true;
+    fprintf(stderr,"Configurações abertas.\n");
+}
 static void launch_item(struct app *app, int index) {
     if(index<0 || index>=DOCK_APP_COUNT){return;}
-    if(index==4){
-        if(app->launcher.wl){destroy_launcher(app);}
-        toggle_launcher(app,true);
-        app->futurista.settings_open=true;
-        app->futurista.settings_category=0;
-        app->launcher.dirty=true;
-        fprintf(stderr,"Configurações abertas.\n");
-        return;
-    }
     if(!window_control_launch(index)){
         snprintf(app->futurista.message,sizeof(app->futurista.message),"Não foi possível solicitar o aplicativo ao compositor.");app->launcher.dirty=true;
     }else{fprintf(stderr,"Aplicativo solicitado: %s\n",dock_app_name(index));}
@@ -483,6 +482,7 @@ static void launcher_action(struct app *app, int hit) {
         if(!app->bluetooth.pid){bluetooth_start(&app->bluetooth,app->bluetooth.available ? !app->bluetooth.powered : -1);}
         app->launcher.dirty=true;return;
     }
+    if(hit==32){open_settings(app);return;}
     if(hit==36){
         GError *error=NULL;
         bool opened=bluetooth_manager_open(&error);

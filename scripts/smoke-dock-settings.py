@@ -31,7 +31,7 @@ with pathlib.Path(os.environ['DOCK_TEST'],'calls').open('a') as out:out.write(js
 ''');mock.chmod(0o755)
     (commands/'foot').symlink_to(mock)
     entries={'brave-browser.desktop':'brave','Neovim-Code.desktop':'nvim',
-             'org.jlinux.Files.desktop':'files','org.godotengine.Godot.desktop':'godot','org.jlinux.WhatsApp.desktop':'whatsapp',
+             'org.jlinux.Files.desktop':'files','org.freecad.FreeCAD.desktop':'freecad','org.godotengine.Godot.desktop':'godot','org.jlinux.WhatsApp.desktop':'whatsapp',
              'com.github.KRTirtho.Spotube.desktop':'spotube','org.vinegarhq.Sober.desktop':'roblox','org.jlinux.Netflix.desktop':'netflix'}
     for entry,name in entries.items():
         (apps/entry).write_text(f'[Desktop Entry]\nType=Application\nName={name}\nExec=dock-test {name} %f\n')
@@ -53,12 +53,12 @@ with pathlib.Path(os.environ['DOCK_TEST'],'calls').open('a') as out:out.write(js
             wait(lambda:'Interface mapeada: jlinux-panel' in log(),processes,'shell')
             dock()
             positions=tuple((836+250*math.cos(math.radians(-90+i*360/10)),469+250*math.sin(math.radians(-90+i*360/10))) for i in range(10))
-            for i in (0,1,2,3,5,6,7,8,9):
+            for i in (0,1,2,3,4,5,6,7,8,9):
                 before=len(recorded());click(*positions[i])
                 wait(lambda:len(recorded())>before,processes,f'app {i}')
             data=recorded()
-            for name in ('brave','nvim','files','spotube','whatsapp','roblox','netflix','godot'):assert any(name in row for row in data),name
-            click(*positions[4]);wait(lambda:'Configurações abertas.' in log(),processes,'settings gear')
+            for name in ('brave','nvim','files','spotube','whatsapp','roblox','netflix','godot','freecad'):assert any(name in row for row in data),name
+            subprocess.run([pointer,'1260','20'],env=env,check=True,timeout=4);time.sleep(.2);click(1400,510);wait(lambda:'Configurações abertas.' in log(),processes,'settings gear')
             click(1260,350)
             preference=config/'jlinux'/'shell.ini'
             wait(lambda:preference.exists() and 'animations=false' in preference.read_text(),processes,'animation preference')
@@ -74,7 +74,7 @@ with pathlib.Path(os.environ['DOCK_TEST'],'calls').open('a') as out:out.write(js
             stop(client);processes.remove(client)
             client=subprocess.Popen([shell],env=env,stdout=out,stderr=subprocess.STDOUT);processes.append(client)
             wait(lambda:log().count('Interface mapeada: jlinux-panel')==2,processes,'shell restart')
-            dock();click(*positions[4]);click(1260,350)
+            subprocess.run([pointer,'1260','20'],env=env,check=True,timeout=4);time.sleep(.2);click(1400,510);click(1260,350)
             wait(lambda:'animations=true' in preference.read_text(),processes,'loaded saved preference')
             assert 'neon=false' in preference.read_text() and 'tint=false' in preference.read_text()
             assert preference.stat().st_mode&0o777==0o600

@@ -38,23 +38,8 @@ static cairo_surface_t *find_icon(const char *name) {
     }
     return NULL;
 }
-static cairo_surface_t *settings_icon(void) {
-    cairo_surface_t *image=cairo_image_surface_create(CAIRO_FORMAT_ARGB32,128,128);
-    cairo_t *cr=cairo_create(image);cairo_translate(cr,64,64);
-    cairo_set_source_rgb(cr,.70,.80,.96);
-    for(int i=0;i<10;i++){
-        cairo_save(cr);cairo_rotate(cr,i*G_PI/5);cairo_rectangle(cr,-9,-59,18,28);cairo_fill(cr);cairo_restore(cr);
-    }
-    cairo_arc(cr,0,0,48,0,2*G_PI);cairo_fill(cr);
-    cairo_set_source_rgb(cr,.025,.035,.065);cairo_arc(cr,0,0,31,0,2*G_PI);cairo_fill(cr);
-    cairo_set_source_rgb(cr,.65,.83,1);cairo_set_line_width(cr,5);cairo_arc(cr,0,0,17,0,2*G_PI);cairo_stroke(cr);
-    cairo_destroy(cr);
-    if(cairo_surface_status(image)!=CAIRO_STATUS_SUCCESS){cairo_surface_destroy(image);return NULL;}
-    return image;
-}
 cairo_surface_t *dock_app_icon(int index) {
     if (index < 0 || index >= DOCK_APP_COUNT) { return NULL; }
-    if (index == 4) { return settings_icon(); }
     if (index == 7) { return find_icon("org.jlinux.Spotube"); }
     if (index == 8) { return find_icon("org.jlinux.WhatsAppDock"); }
     GDesktopAppInfo *info = dock_app_desktop(index) ? g_desktop_app_info_new(dock_app_desktop(index)) : NULL;

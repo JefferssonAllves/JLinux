@@ -1,5 +1,9 @@
 # Plano central do JLinux
 
+## FreeCAD no dock e tema escuro — feature/freecad-dark-dock
+
+FreeCAD substitui Configurações na posição 4 do dock, incluindo ícone, lançamento e foco de janela existente. Configurações permanece acessível na central de controles da barra superior. Testes de catálogo, ícones, lançamento e microfone atualizados para o novo acesso; 54 testes release/headless passaram. Preferência escura do usuário aplicada via GSettings e configurações GTK 3/4; tema nativo FreeCAD Dark validado em instância de teste. Instalação e aplicação final no FreeCAD serão registradas após os checks.
+
 ## Maximização e tela cheia — fix/window-maximize-fullscreen
 
 Corrige pedidos de maximização/restauração descartados durante tela cheia, captura do tamanho anterior em pedidos agrupados antes de commit e restauração indevida ao repetir unset_fullscreen. Mantém os tamanhos solicitados inicialmente e os caminhos de botões, atalhos e encaixe. Novo teste xdg-shell reproduziu a perda de estado na versão anterior e passou após a correção. 54 testes release/headless passaram; Qt 6.12 e FreeCAD 1.1.4 reais também passaram em sessões headless isoladas pelo ciclo normal (1000×600), maximizada (1280×684), tela cheia (1280×720), maximizada e normal. Isso não comprova ausência de todos os bugs de janelas nem valida renderização GPU. Os 54 checks do pacote também passaram. Instalado `jlinux-desktop-git 0.5.0.r156.g8f2954b-1`, com 34 arquivos sem ausências e backup em `/var/backups/jlinux-before-window-states-8f2954b/`. PR #135. A janela principal do FreeCAD na sessão ativa foi maximizada pelo atalho; a correção do compositor será ativada no próximo login, sem encerrar aplicativos.

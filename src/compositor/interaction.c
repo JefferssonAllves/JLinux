@@ -1201,7 +1201,7 @@ static int children_exited(int number, void *data) {
 static int dock_requested(int fd,uint32_t mask,void *data){
     (void)mask;struct interaction *state=data;unsigned char command[2];ssize_t count;
     while((count=read(fd,command,sizeof(command)))>0){
-        if(count!=1||command[0]>=DOCK_APP_COUNT||command[0]==4){continue;}
+        if(count!=1||command[0]>=DOCK_APP_COUNT){continue;}
         int index=command[0];struct view *view;bool found=false;
         wl_list_for_each(view,&state->views,link){
             if(view->mapped&&dock_app_matches(index,view->xdg->app_id,view->xdg->title)){
