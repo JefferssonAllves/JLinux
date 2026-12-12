@@ -1,0 +1,26 @@
+--- waybar.css
++++ waybar.css
+@@ -1,7 +1,7 @@
+ * {
+     font-family: "Adwaita Sans", "FiraCode Nerd Font Propo", sans-serif;
+     font-size: 13px;
+-    font-weight: 600;
++    font-weight: 700;
+ }
+ 
+ window#waybar {
+@@ -139,7 +139,13 @@
+  border-radius: 0;
+  box-shadow: none;
+ }
+-#clock { margin: 5px 10px; padding: 0 7px; font-weight: 600; }
++#clock { margin: 5px 10px; padding: 0 7px; font-weight: 700; }
+ #system { margin: 5px 8px; padding: 0; }
+ #system label { padding: 0 11px; }
+ #clock:hover, #system label:hover { color: #ffffff; text-shadow: 0 0 5px rgba(255, 190, 225, 0.5); }
++
++#pulseaudio-slider { min-width: 85px; margin: 0 9px 0 0; padding: 0; }
++#pulseaudio-slider trough { min-height: 4px; border-radius: 5px; background-color: rgba(255,255,255,0.18); }
++#pulseaudio-slider highlight { border-radius: 5px; background-color: #edb1d4; }
++#pulseaudio-slider slider { min-width: 10px; min-height: 10px; border-radius: 50%; background-color: #ffe0f2; border: none; box-shadow: none; }
++#custom-controls { padding: 0 12px; }
