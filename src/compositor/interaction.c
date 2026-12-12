@@ -422,7 +422,8 @@ static void set_maximized(struct view *view, bool maximized) {
     }
     if (view->owner->grabbed == view) { end_grab(view->owner); }
     view->maximized = maximized;
-    if (maximized) { wlr_xdg_toplevel_set_tiled(view->xdg, 0); }
+    wlr_xdg_toplevel_set_tiled(view->xdg, maximized ?
+        WLR_EDGE_TOP | WLR_EDGE_BOTTOM | WLR_EDGE_LEFT | WLR_EDGE_RIGHT : 0);
     wlr_xdg_toplevel_set_maximized(view->xdg, maximized);
     update_frame(view);
 }
