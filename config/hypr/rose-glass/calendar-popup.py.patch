@@ -1,0 +1,29 @@
+--- calendar-popup.py
++++ calendar-popup.py
+@@ -34,13 +34,14 @@
+         return
+ 
+     window = Gtk.ApplicationWindow(application=app, title="Calendário")
++    app.calendar_window = window
+     window.set_decorated(False)
+     GtkLayerShell.init_for_window(window)
+-    GtkLayerShell.set_layer(window, GtkLayerShell.Layer.TOP)
++    GtkLayerShell.set_layer(window, GtkLayerShell.Layer.OVERLAY)
+     GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.EXCLUSIVE)
+-    for edge in (GtkLayerShell.Edge.BOTTOM, GtkLayerShell.Edge.RIGHT):
++    for edge in (GtkLayerShell.Edge.BOTTOM, GtkLayerShell.Edge.LEFT):
+         GtkLayerShell.set_anchor(window, edge, True)
+-        GtkLayerShell.set_margin(window, edge, 10)
++        GtkLayerShell.set_margin(window, edge, 58 if edge == GtkLayerShell.Edge.BOTTOM else 10)
+ 
+     screen = window.get_screen()
+     if visual := screen.get_rgba_visual():
+@@ -76,7 +77,7 @@
+         return False
+ 
+     window.connect("key-press-event", escape)
+-    reveal.connect("map", lambda widget: widget.set_reveal_child(True))
++    reveal.set_reveal_child(True)
+     window.show_all()
+ 
+ 
