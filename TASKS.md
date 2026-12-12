@@ -1,5 +1,9 @@
 # Plano central do JLinux
 
+## Idioma português — fix/desktop-portuguese
+
+Aplicado no Hyprland ativo e na ativação D-Bus/systemd, com persistência por usuário. locale iniciado pelo compositor e calendário na tela confirmaram pt_BR. Teclado e apps abertos preservados. Evidência em docs/validation-desktop-portuguese.md.
+
 ## Barra sem cards e calendário — fix/taskbar-flat-controls
 
 Aplicado no Waybar ativo: relógio e controles da direita sem cards; calendário invisível corrigido e ancorado à esquerda. Clique real, abertura/fechamento e capturas do monitor conferidos. Evidências em docs/validation-flat-taskbar.md.
