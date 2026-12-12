@@ -1,5 +1,9 @@
 # Plano central do JLinux
 
+## Popovers de áudio e Wi-Fi — fix/taskbar-focused-popovers
+
+Aplicado ao Waybar ativo: sem slider na barra; ícone de som abre Audio, Wi-Fi abre Network, sem sidebar; engrenagem preservada. Cliques e capturas reais conferidos. Evidência em docs/validation-focused-popovers.md.
+
 ## Ajustes rápidos simples — feature/simple-quick-controls
 
 Aplicado ao desktop ativo: engrenagem sem rótulo, volume direto na barra, painel compacto Wi-Fi/Bluetooth/volume/brilho/energia; Noctalia sem sidebar e launcher compacto. Tela real inspecionada, volume alterado e restaurado, confirmações testadas com comandos simulados. Brilho externo indisponível após consulta DDC. Evidência em docs/validation-simple-quick-controls.md.
