@@ -1,0 +1,44 @@
+--- waybar.json
++++ waybar.json
+@@ -30,7 +30,7 @@
+   "pulseaudio": {
+     "format": "<span size=\"large\">{icon}</span>  {volume}%",
+     "format-muted": "<span size=\"large\">󰖁</span>  {volume}%",
+-    "on-click": "\"$HOME/.local/bin/noctalia\" msg panel-toggle control-center audio 2>/dev/null || python3 \"$HOME/.config/hypr/rose-glass/quick-controls.py\"",
++    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+     "format-icons": {
+       "headphone": "󰋋",
+       "default": [
+@@ -40,7 +40,7 @@
+       ]
+     },
+     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+-    "tooltip-format": "Volume · {volume}%\nRole para ajustar · clique direito para silenciar",
++    "tooltip-format": "Volume · {volume}%\nArraste a barra ou role para ajustar · clique para silenciar",
+     "scroll-step": 5,
+     "max-volume": 100
+   },
+@@ -153,13 +153,20 @@
+     "orientation": "inherit",
+     "modules": [
+       "pulseaudio",
++      "pulseaudio/slider",
+       "network",
+       "custom/controls"
+     ]
+   },
+   "custom/controls": {
+-    "format": "<span size=\"large\">󰒓</span>  Controles",
+-    "tooltip-format": "Abrir controles rápidos",
+-    "on-click": "\"$HOME/.local/bin/noctalia\" msg panel-toggle control-center 2>/dev/null || python3 \"$HOME/.config/hypr/rose-glass/quick-controls.py\""
++    "format": "<span size=\"large\">󰒓</span>",
++    "tooltip-format": "Ajustes rápidos",
++    "on-click": "GDK_BACKEND=wayland python3 \"$HOME/.config/hypr/rose-glass/quick-controls.py\" 2> \"$HOME/.cache/jlinux-quick-controls.log\""
++  },
++  "pulseaudio/slider": {
++    "min": 0,
++    "max": 100,
++    "orientation": "horizontal",
++    "target": "sink"
+   }
+ }
