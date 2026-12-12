@@ -1,0 +1,28 @@
+--- waybar.css
++++ waybar.css
+@@ -44,7 +44,7 @@
+ }
+ 
+ #custom-pinned-files {
+-    background-image: url("/usr/share/icons/AdwaitaLegacy/48x48/legacy/system-file-manager.png");
++    background-image: url("/home/jlinux/.local/share/icons/hicolor/scalable/apps/jlinux-rose-dolphin.svg");
+ }
+ 
+ #custom-pinned-browser {
+@@ -130,3 +130,16 @@
+     border: 1px solid #a46a9c;
+     border-radius: 9px;
+ }
++
++/* Flat taskbar controls: feedback through text, no tiles. */
++#clock, #clock:hover, #system, #system label, #system label:hover, #custom-controls, #custom-controls:hover {
++ background-color: transparent;
++ background-image: none;
++ border: none;
++ border-radius: 0;
++ box-shadow: none;
++}
++#clock { margin: 5px 10px; padding: 0 7px; font-weight: 600; }
++#system { margin: 5px 8px; padding: 0; }
++#system label { padding: 0 11px; }
++#clock:hover, #system label:hover { color: #ffffff; text-shadow: 0 0 5px rgba(255, 190, 225, 0.5); }

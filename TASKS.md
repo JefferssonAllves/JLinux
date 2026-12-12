@@ -1,5 +1,9 @@
 # Plano central do JLinux
 
+## Barra sem cards e calendário — fix/taskbar-flat-controls
+
+Aplicado no Waybar ativo: relógio e controles da direita sem cards; calendário invisível corrigido e ancorado à esquerda. Clique real, abertura/fechamento e capturas do monitor conferidos. Evidências em docs/validation-flat-taskbar.md.
+
 ## Data e hora na barra ativa — feature/left-panel-clock
 
 Aplicado ao Waybar da sessão Hyprland: clock no modules-left, mantendo formato, calendário e estilo existentes. JSON validado e Waybar recarregado sem encerrar sessão. Não instalado o pacote C preparado inicialmente; mudança nativa revertida. Evidência em docs/validation-left-panel-clock.md.

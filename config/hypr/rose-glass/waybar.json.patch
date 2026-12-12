@@ -1,0 +1,33 @@
+--- waybar.json
++++ waybar.json
+@@ -24,7 +24,7 @@
+   },
+   "clock": {
+     "format": "{:%H:%M%n%d/%m/%Y}",
+-    "on-click": "LC_TIME=pt_BR.UTF-8 python3 \"$HOME/.config/hypr/rose-glass/calendar-popup.py\"",
++    "on-click": "GDK_BACKEND=wayland LC_TIME=pt_BR.UTF-8 python3 \"$HOME/.config/hypr/rose-glass/calendar-popup.py\"",
+     "tooltip-format": "{:%d/%m/%Y · %H:%M}"
+   },
+   "pulseaudio": {
+@@ -89,7 +89,7 @@
+       "*"
+     ],
+     "ignore-list": [
+-      "org.jlinux.Files",
++      "org.kde.dolphin",
+       "brave-browser",
+       "Brave-browser",
+       "Brave-browser-stable",
+@@ -106,10 +106,10 @@
+     "on-click": "python3 \"$HOME/.config/hypr/rose-glass/taskbar.py\" launch files",
+     "app-name": "Arquivos",
+     "window-classes": [
+-      "org.jlinux.Files"
++      "org.kde.dolphin"
+     ],
+     "launch": [
+-      "jlinux-files"
++      "dolphin"
+     ],
+     "on-click-right": "python3 \"$HOME/.config/hypr/rose-glass/taskbar.py\" activate files"
+   },
