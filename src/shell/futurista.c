@@ -314,12 +314,11 @@ static void blurred_backdrop(struct futurista *s, cairo_t *cr, int width, int he
     cairo_paint(cr);
     cairo_restore(cr);
 }
-static int media_width(int width) { return MAX(0, MIN(476,width-746)); }
+static int media_width(int width) { return MIN(476, MAX(180,(width-360)/2-24)); }
 int futurista_media_hit(double x,double y,int width) {
     double scale=FUTURISTA_PANEL_HEIGHT/56.;x/=scale;y/=scale;width=(int)(width/scale);
     if(width<800&&width>0){double scale=800./width;x*=scale;y*=scale;width=800;}
-    int right=386+media_width(width);
-    if(media_width(width)<180)return -1;
+    int right=18+media_width(width);
     if(y<6||y>48||x<right-138||x>=right-6){return -1;}
     return (int)(x-(right-138))/44;
 }
@@ -356,17 +355,15 @@ void futurista_panel(struct futurista *s,cairo_t *cr,int width) {
     cairo_rectangle(cr,0,0,width,56);blurred_backdrop(s,cr,width,941/scale);
     cairo_rectangle(cr,0,0,width,56);cairo_set_source(cr,p);cairo_clip(cr);cairo_paint_with_alpha(cr,.52);cairo_reset_clip(cr);cairo_pattern_destroy(p);
     cairo_set_source_rgba(cr,.70,.75,.92,.10);cairo_set_line_width(cr,1);cairo_move_to(cr,0,55.5);cairo_line_to(cr,width,55.5);cairo_stroke(cr);
-    int mw=media_width(width),right=386+mw;
-    if(mw>=180){
-    panel_card(cr,386,6,mw,42,s->glass);
-    text(cr,"♫",400,6,30,true,0xb8b5df);
+    int mw=media_width(width),right=18+mw;
+    panel_card(cr,18,6,mw,42,s->glass);
+    text(cr,"♫",32,6,30,true,0xb8b5df);
     struct media *m=s->media;
-    cairo_save(cr);cairo_rectangle(cr,450,8,MAX(0,mw-222),38);cairo_clip(cr);
-    text(cr,m&&m->player?(m->title[0]?m->title:"Mídia em reprodução"):"Nenhuma mídia",450,8,15,true,0xf4edff);
-    text(cr,m&&m->player?(m->artist[0]?m->artist:(m->playing?"Reproduzindo":"Pausado")):"Abra um player",450,26,13,false,0xd5c2ee);cairo_restore(cr);
+    cairo_save(cr);cairo_rectangle(cr,82,8,MAX(0,mw-222),38);cairo_clip(cr);
+    text(cr,m&&m->player?(m->title[0]?m->title:"Mídia em reprodução"):"Nenhuma mídia",82,8,15,true,0xf4edff);
+    text(cr,m&&m->player?(m->artist[0]?m->artist:(m->playing?"Reproduzindo":"Pausado")):"Abra um player",82,26,13,false,0xd5c2ee);cairo_restore(cr);
     for(int i=0;i<3;i++){bool enabled=m&&m->can_control&&m->player&&(i==0?m->can_previous:i==2?m->can_next:m->playing?m->can_pause:m->can_play);media_symbol(cr,i,m&&m->playing,right-116+i*44,27,enabled);}
-    }
-    double cx=18;panel_card(cr,cx,6,350,42,s->glass);
+    double cx=(width-350)/2.;panel_card(cr,cx,6,350,42,s->glass);
     /* Calendar outline and binding rings share the reference's purple accent. */
     cairo_set_source_rgb(cr,.69,.71,.83);roundrect(cr,cx+20,17,23,22,3);cairo_set_line_width(cr,2);cairo_stroke(cr);
     cairo_move_to(cr,cx+20,24);cairo_line_to(cr,cx+43,24);cairo_move_to(cr,cx+26,13);cairo_line_to(cr,cx+26,20);cairo_move_to(cr,cx+37,13);cairo_line_to(cr,cx+37,20);cairo_stroke(cr);
@@ -379,7 +376,7 @@ void futurista_panel(struct futurista *s,cairo_t *cr,int width) {
     cairo_set_source_rgba(cr,.75,.79,.92,.20);cairo_move_to(cr,cx+224,13);cairo_line_to(cr,cx+224,41);cairo_stroke(cr);
     text(cr,clock,cx+246,11,26,true,0xfaf5ff);
     if(s->recording_started){
-        double badge=MIN(148.,width-198-MAX(cx+358,mw>=180?right+8:cx+358));
+        double badge=MIN(148.,width-198-(cx+358));
         double x=width-198-MAX(18.,badge);
         if(badge>=90)panel_card(cr,x,8,badge,38,s->glass);
         cairo_set_source_rgb(cr,1,.27,.42);cairo_arc(cr,x+10,27,5,0,2*G_PI);cairo_fill(cr);

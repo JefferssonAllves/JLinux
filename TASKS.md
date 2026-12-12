@@ -1,9 +1,5 @@
 # Plano central do JLinux
 
-## Data e hora à esquerda — feature/left-panel-clock
-
-Campo existente de calendário/data/hora movido para a esquerda da barra superior; mídia adjacente com hit testing atualizado e ocultação quando não cabe. Preserva energia/bateria e indicador de gravação. Prévia nativa inspecionada; instalação e checks em docs/validation-left-panel-clock.md.
-
 ## FreeCAD no dock e tema escuro — feature/freecad-dark-dock
 
 FreeCAD substitui Configurações na posição 4 do dock, incluindo ícone, lançamento e foco de janela existente. Configurações permanece acessível na central de controles da barra superior. Testes de catálogo, ícones, lançamento e microfone atualizados para o novo acesso; 54 testes release/headless passaram. Preferência escura do usuário aplicada via GSettings e configurações GTK 3/4; tema nativo FreeCAD Dark validado em instância de teste. Instalação e aplicação final no FreeCAD serão registradas após os checks.
