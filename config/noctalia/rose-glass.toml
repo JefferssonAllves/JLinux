@@ -13,7 +13,8 @@ path = "~/.config/hypr/rose-glass/wallpaper.png"
 
 [theme]
 mode = "dark"
-source = "wallpaper"
+source = "custom"
+custom_palette = "JLinuxRose"
 wallpaper_scheme = "m3-tonal-spot"
 
 [notification]
@@ -25,7 +26,8 @@ launcher_placement = "floating"
 launcher_position = "center"
 control_center_placement = "floating"
 control_center_position = "bottom_right"
-floating_offset = 60
+floating_offset = 56
+open_near_click_control_center = false
 
 [shell.launcher]
 layout = "full"

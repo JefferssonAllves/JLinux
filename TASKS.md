@@ -592,3 +592,7 @@ ASan/UBSan. Instalação em conclusão; ativação no próximo login.
 ## Arquivos: menu de contexto e miniaturas — feature/files-context-thumbnails
 
 Implementado em C: menu por botão direito/teclado, copiar/recortar/colar, seleção múltipla, renomear, criar pasta/arquivo, lixeira com confirmação, propriedades, ocultos, atualizar e terminal. Miniaturas de imagens com cache limitado e aproveitamento de cache padrão para outros tipos. Proposta gerada e prévia nativa em docs/design/files-complete-{concept,native}.png; contratos, controles e limites em docs/file-manager.md. Integração de clipboard entre aplicativos e geração de prévias de vídeo/PDF permanecem pendentes; não declarar gerenciador final completo.
+
+## Painéis simples no canto direito — style/anchored-control-panels
+
+Instalado e validado no monitor: som e Wi-Fi compactos com paleta do sistema; três painéis alinhados ao canto direito, 2 px acima da barra. Testes GTK dos três modos passaram. Evidências e limites em docs/validation-corner-popovers.md.
