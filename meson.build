@@ -60,9 +60,16 @@ if get_option('shell')
     input: protocol_dir / 'stable/xdg-shell/xdg-shell.xml', output: 'xdg-shell-client.h',
     command: [scanner, 'client-header', '@INPUT@', '@OUTPUT@'])
   glib = dependency('glib-2.0')
-  files = executable('jlinux-files', 'src/files/main.c', 'src/files/browser.c', 'src/session/locale.c',
+  files = executable('jlinux-files', 'src/files/main.c', 'src/files/thumbnails.c', 'src/files/browser.c', 'src/session/locale.c',
     'src/toolkit/painter.c', 'src/effects/glass.c', client_xdg_header, client_xdg_code,
-    dependencies: [client, cursor, cairo, pango, fontconfig, math, xkb, glib], install: true)
+    dependencies: [client, cursor, cairo, pango, fontconfig, math, xkb, glib, dependency('gdk-pixbuf-2.0'), dependency('gio-2.0')], install: true)
+  thumbnails_test = executable('jlinux-test-thumbnails', 'tests/thumbnails.c', 'src/files/thumbnails.c',
+    dependencies: [cairo, glib, dependency('gdk-pixbuf-2.0')])
+  test('files-thumbnails', thumbnails_test)
+  files_actions_test = executable('jlinux-test-files-actions', 'tests/files-actions.c', 'src/files/thumbnails.c', 'src/files/browser.c', 'src/session/locale.c',
+    'src/toolkit/painter.c', 'src/effects/glass.c', client_xdg_header, client_xdg_code,
+    dependencies: [client, cursor, cairo, pango, fontconfig, math, xkb, glib, dependency('gdk-pixbuf-2.0'), dependency('gio-2.0')])
+  test('files-actions', files_actions_test, timeout: 20)
   browser_test = executable('jlinux-test-browser', 'tests/browser.c', 'src/files/browser.c', dependencies: glib)
   test('files-browser', find_program('scripts/smoke-browser.py'), args: [browser_test], timeout: 15)
   install_data('data/xdg/mimeapps.list', install_dir: get_option('sysconfdir') / 'xdg')
@@ -82,7 +89,7 @@ if get_option('shell')
   install_data('data/icons/spotify.svg', install_dir: get_option('datadir') / 'icons/hicolor/scalable/apps', rename: 'org.jlinux.Spotube.svg')
   install_data('data/futurista/README.md', install_dir: get_option('datadir') / 'licenses/jlinux-desktop-git', rename: 'futurista-assets.md')
   futurista_resources = import('gnome').compile_resources('futurista-resources', 'data/futurista/assets.xml', source_dir: 'data/futurista')
-  shell = executable('jlinux-shell', 'src/shell/main.c', 'src/shell/apps.c', 'src/shell/apps-launch.c', 'src/shell/preferences.c', 'src/shell/battery.c', 'src/shell/volume.c', 'src/shell/bluetooth.c', 'src/shell/media.c', 'src/shell/control.c', 'src/shell/futurista.c', 'src/effects/dock.c', 'src/renderer/dock-transform.c', 'src/animation/transition.c', futurista_resources, 'src/toolkit/painter.c', 'src/effects/glass.c', 'src/renderer/blur.c', client_layer_header, client_layer_code, client_xdg_code,
+  shell = executable('jlinux-shell', 'src/shell/main.c', 'src/shell/apps.c', 'src/shell/apps-launch.c', 'src/shell/preferences.c', 'src/shell/battery.c', 'src/shell/volume.c', 'src/shell/bluetooth.c', 'src/shell/media.c', 'src/shell/recording.c', 'src/shell/microphone.c', 'src/shell/control.c', 'src/shell/futurista.c', 'src/effects/dock.c', 'src/renderer/dock-transform.c', 'src/animation/transition.c', futurista_resources, 'src/toolkit/painter.c', 'src/effects/glass.c', 'src/renderer/blur.c', client_layer_header, client_layer_code, client_xdg_code,
     c_args: ['-Wno-overlength-strings'], dependencies: [client, cursor, cairo, pango, fontconfig, math, dependency('gio-2.0'), dependency('gio-unix-2.0'), dependency('librsvg-2.0')], install: true)
   preferences_test = executable('jlinux-test-shell-preferences', 'tests/shell-preferences.c', 'src/shell/preferences.c', dependencies: glib)
   test('shell-preferences', preferences_test)
@@ -122,6 +129,7 @@ if foot.found() and wtype.found()
   if get_option('shell')
     test('files-headless', find_program('scripts/smoke-files.py'), args: [compositor, files, pointer_test, wtype], timeout: 30)
     test('login-flow-headless', find_program('scripts/smoke-login-flow.py'), args: [compositor, greeter, wtype], timeout: 25)
+    test('microphone-headless', find_program('scripts/smoke-microphone.py'), args: [compositor, shell, pointer_test], timeout: 35)
     test('dock-settings-headless', find_program('scripts/smoke-dock-settings.py'), args: [compositor, shell, pointer_test], timeout: 30)
     test('futurista-headless', find_program('scripts/smoke-futurista.py'), args: [compositor, shell, wtype, pointer_test], timeout: 30)
     test('dock-reduced-motion', find_program('scripts/smoke-futurista.py'), args: [compositor, shell, wtype, pointer_test], env: ['JLINUX_REDUCED_MOTION=1'], timeout: 30)
@@ -134,7 +142,8 @@ if foot.found() and wtype.found()
     layout_client = executable('jlinux-test-layout-client', 'tests/layout-client.c', client_xdg_header, client_xdg_code,
       dependencies: client_dep)
     test('window-motion-sync', find_program('scripts/smoke-motion-sync.py'), args: [compositor, layout_client, pointer_test], timeout: 20)
-    test('window-transitions', find_program('scripts/smoke-window-transitions.py'), args: [compositor, layout_client], timeout: 20)
+    test('window-state-transitions', find_program('scripts/smoke-window-states.py'), args: [compositor, layout_client], timeout: 25)
+  test('window-transitions', find_program('scripts/smoke-window-transitions.py'), args: [compositor, layout_client], timeout: 20)
     test('window-reduced-motion', find_program('scripts/smoke-window-transitions.py'), args: [compositor, layout_client], env: ['JLINUX_REDUCED_MOTION=1'], timeout: 20)
     test('window-overview', find_program('scripts/smoke-overview.py'), args: [compositor, layout_client, wtype, pointer_test, shell], timeout: 40)
     test('overview-no-blur', find_program('scripts/smoke-overview.py'), args: [compositor, layout_client, wtype, pointer_test, shell], env: ['JLINUX_GLASS_BLUR=0'], timeout: 40)
@@ -165,4 +174,12 @@ test('remote-protocols-opt-in', find_program('extras/connect/tests/smoke-protoco
 install_data('scripts/jlinux-screenshot', install_dir: get_option('bindir'), install_mode: 'rwxr-xr-x')
 if foot.found() and wtype.found()
   test('print-screen-clipboard', find_program('scripts/smoke-screenshot.py'), args: [compositor, wtype, foot], timeout: 25)
+endif
+
+if get_option('shell') and foot.found() and wtype.found() and find_program('wf-recorder', required: false).found() and find_program('ffprobe', required: false).found() and find_program('grim', required: false).found()
+  test('screen-recording', find_program('scripts/smoke-recording.py'), args: [compositor, shell, wtype, foot], timeout: 35)
+endif
+
+if get_option('shell')
+  test('headless-startup', find_program('scripts/smoke-headless-startup.py'), args: [compositor, shell], timeout: 25)
 endif

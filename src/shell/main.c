@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include "../toolkit/painter.h"
 #include "volume.h"
+#include "recording.h"
 #include "bluetooth.h"
 #include "apps.h"
 #include "preferences.h"
@@ -71,6 +72,8 @@ struct app {
     struct volume volume;
     struct bluetooth bluetooth;
     struct media media;
+    struct recording recording;
+    struct microphone microphone;
     struct surface *pointer_surface;
     struct wl_list buffers;
     double pointer_x, pointer_y;
@@ -286,6 +289,11 @@ static bool create_surface(struct app *app, struct surface *surface, const char 
     wl_surface_commit(surface->wl);
     return true;
 }
+static void recording_status(struct app *app) {
+    app->futurista.recording_started=app->recording.started;app->panel.dirty=true;
+    struct itimerspec timer={.it_value={.tv_sec=app->recording.pid?1:30},.it_interval={.tv_sec=app->recording.pid?1:30}};
+    if(timerfd_settime(app->timer,0,&timer,NULL))fprintf(stderr,"Falha no relógio da barra: %s\n",strerror(errno));
+}
 static void notice(struct app *app, const char *message) {
     snprintf(app->notice, sizeof(app->notice), "%s", message); app->info = true; app->panel.dirty = true;
 }
@@ -352,6 +360,7 @@ static void request_power(struct app *app) {
     app->power.dirty = true;
 }
 static void destroy_launcher(struct app *app) {
+    microphone_finish(&app->microphone);
     if (app->dock_frame) { wl_callback_destroy(app->dock_frame); app->dock_frame = NULL; }
     app->dock_closing = false;
     if (!app->launcher.wl) {
@@ -369,6 +378,7 @@ static void destroy_launcher(struct app *app) {
     fprintf(stderr, "%s\n",app->showing_controls?"Painel de controle fechado.":"Dock circular fechado.");
 }
 static void close_launcher(struct app *app) {
+    microphone_finish(&app->microphone);
     app->volume_dragging = false;
     if (!app->launcher.wl || app->dock_closing) { return; }
     if (app->reduced_motion) { destroy_launcher(app); return; }
@@ -404,17 +414,16 @@ static void toggle_launcher(struct app *app, bool controls) {
     app->futurista.message[0] = 0;
     fprintf(stderr,"%s\n",controls?"Painel de controle aberto.":"Dock circular aberto.");
 }
+static void open_settings(struct app *app) {
+    if(app->launcher.wl){destroy_launcher(app);}
+    toggle_launcher(app,true);
+    app->futurista.settings_open=true;
+    app->futurista.settings_category=0;
+    app->launcher.dirty=true;
+    fprintf(stderr,"Configurações abertas.\n");
+}
 static void launch_item(struct app *app, int index) {
     if(index<0 || index>=DOCK_APP_COUNT){return;}
-    if(index==4){
-        if(app->launcher.wl){destroy_launcher(app);}
-        toggle_launcher(app,true);
-        app->futurista.settings_open=true;
-        app->futurista.settings_category=0;
-        app->launcher.dirty=true;
-        fprintf(stderr,"Configurações abertas.\n");
-        return;
-    }
     if(!window_control_launch(index)){
         snprintf(app->futurista.message,sizeof(app->futurista.message),"Não foi possível solicitar o aplicativo ao compositor.");app->launcher.dirty=true;
     }else{fprintf(stderr,"Aplicativo solicitado: %s\n",dock_app_name(index));}
@@ -441,7 +450,19 @@ static bool bluetooth_manager_open(GError **error) {
     bool opened=g_app_info_launch(G_APP_INFO(info),NULL,NULL,error);g_object_unref(info);return opened;
 }
 static void launcher_action(struct app *app, int hit) {
-    if(app->futurista.settings_open && hit>=100 && hit<=102){app->futurista.settings_category=hit-100;app->launcher.dirty=true;return;}
+    if(app->futurista.settings_open && hit>=100 && hit<=103){
+        if(app->microphone.pid && hit!=103){microphone_finish(&app->microphone);}
+        app->futurista.settings_category=hit-100;app->futurista.message[0]=0;app->launcher.dirty=true;return;
+    }
+    if(app->futurista.settings_open && app->futurista.settings_category==3 && (hit==140 || hit==141)){
+        if(app->microphone.pid || (hit==141 && !app->microphone.ready)){return;}
+        GError *error=NULL;
+        if(!microphone_start(&app->microphone,hit==141,&error)){
+            snprintf(app->futurista.message,sizeof(app->futurista.message),"%s",error?error->message:"Teste de microfone indisponível.");
+            g_clear_error(&error);
+        }else{app->futurista.message[0]=0;fprintf(stderr,"Teste de microfone: %s.\n",hit==141?"reproduzindo":"gravando");}
+        app->launcher.dirty=true;return;
+    }
     if(app->futurista.settings_open && ((hit>=110 && hit<=112)||(hit>=120 && hit<=122))){
         struct shell_preferences old=app->futurista.prefs;
         struct shell_preferences *p=&app->futurista.prefs;
@@ -461,6 +482,7 @@ static void launcher_action(struct app *app, int hit) {
         if(!app->bluetooth.pid){bluetooth_start(&app->bluetooth,app->bluetooth.available ? !app->bluetooth.powered : -1);}
         app->launcher.dirty=true;return;
     }
+    if(hit==32){open_settings(app);return;}
     if(hit==36){
         GError *error=NULL;
         bool opened=bluetooth_manager_open(&error);
@@ -640,7 +662,7 @@ static int preview(const char *path) {
     ui_finish();
     return status == CAIRO_STATUS_SUCCESS ? 0 : 1;
 }
-static int preview_futurista(const char *path, bool controls, bool settings, bool dock_crop) {
+static int preview_futurista(const char *path, bool controls, int settings_category, bool dock_crop) {
     struct futurista scene;
     struct jlinux_glass effects;
     if (!jlinux_glass_settings(&effects)) { return 1; }
@@ -648,7 +670,8 @@ static int preview_futurista(const char *path, bool controls, bool settings, boo
     scene.wifi = 1;
     scene.battery = 75;
     scene.charging = true; /* Illustrative status for the component preview. */
-    scene.settings_open = settings;
+    scene.settings_open = settings_category >= 0;
+    scene.settings_category = MAX(0,settings_category);
     scene.volume = .40;
     scene.brightness = .53;
     cairo_surface_t *image = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, dock_crop ? 1254 : 1672, dock_crop ? 1254 : 941);
@@ -687,10 +710,11 @@ int main(int argc, char **argv) {
     if(argc>1&&g_str_has_prefix(argv[1],"--preview")){setenv("JLINUX_STATIC_PREVIEW","1",1);}
     if (argc == 3 && !strcmp(argv[1], "--preview-volume")) { return preview_power(argv[2], true); }
     if (argc == 3 && !strcmp(argv[1], "--preview-power")) { return preview_power(argv[2], false); }
-    if (argc == 3 && !strcmp(argv[1], "--preview-dock")) { return preview_futurista(argv[2],false,false,true); }
-    if (argc == 3 && !strcmp(argv[1], "--preview-settings")) { return preview_futurista(argv[2],true,true,false); }
-    if (argc == 3 && !strcmp(argv[1], "--preview-control-center")) { return preview_futurista(argv[2],true,false,false); }
-    if (argc == 3 && !strcmp(argv[1], "--preview-futurista")) { return preview_futurista(argv[2],false,false,false); }
+    if (argc == 3 && !strcmp(argv[1], "--preview-dock")) { return preview_futurista(argv[2],false,-1,true); }
+    if (argc == 3 && !strcmp(argv[1], "--preview-microphone")) { return preview_futurista(argv[2],true,3,false); }
+    if (argc == 3 && !strcmp(argv[1], "--preview-settings")) { return preview_futurista(argv[2],true,0,false); }
+    if (argc == 3 && !strcmp(argv[1], "--preview-control-center")) { return preview_futurista(argv[2],true,-1,false); }
+    if (argc == 3 && !strcmp(argv[1], "--preview-futurista")) { return preview_futurista(argv[2],false,-1,false); }
     if (argc == 3 && !strcmp(argv[1], "--preview")) { return preview(argv[2]); }
     if (argc != 1 && !power_panel && !volume_panel) { fprintf(stderr, "Uso: jlinux-shell [--preview arquivo.png | --preview-power arquivo.png | --power-panel | --volume-panel]\n"); return 1; }
     struct app app = {.running = true, .power_panel = power_panel, .volume_panel = volume_panel, .power_action = -1, .timer = -1, .signals = -1, .control = -1}; wl_list_init(&app.buffers);
@@ -734,6 +758,7 @@ int main(int argc, char **argv) {
     if (timerfd_settime(app.timer, 0, &timer, NULL)) { goto cleanup; }
     app.futurista.bluetooth=-1;
     media_init(&app.media);app.futurista.media=&app.media;
+    app.futurista.microphone=&app.microphone;
     while (app.running) {
         while(g_main_context_iteration(NULL,false)){}
         if(app.media.dirty){app.panel.dirty=true;app.media.dirty=false;}
@@ -762,7 +787,7 @@ int main(int argc, char **argv) {
         memcpy(fds,base_fds,sizeof(base_fds));
         for(int i=0;i<count;i++){fds[i+4]=(struct pollfd){gio_fds[i].fd,gio_fds[i].events,0};}
         if(immediate){timeout=0;}
-        if((app.volume.pid||app.bluetooth.pid)&&(timeout<0||timeout>100)){timeout=100;}
+        if((app.volume.pid||app.bluetooth.pid||app.microphone.pid)&&(timeout<0||timeout>100)){timeout=100;}
         int ready = poll(fds, 4+count, timeout);
         for(int i=0;i<count;i++){gio_fds[i].revents=fds[i+4].revents;}
         if(ready>=0&&g_main_context_check(context,priority,gio_fds,count)){g_main_context_dispatch(context);}
@@ -774,6 +799,7 @@ int main(int argc, char **argv) {
             struct timespec now; clock_gettime(CLOCK_MONOTONIC, &now);
             if ((now.tv_sec - app.volume.started.tv_sec) * 1000000000LL + now.tv_nsec - app.volume.started.tv_nsec >= 3000000000LL) { kill(app.volume.pid, SIGKILL); }
         }
+        if(app.microphone.pid && g_get_monotonic_time()-app.microphone.started>=12*G_USEC_PER_SEC){kill(app.microphone.pid,SIGKILL);}
         if(app.bluetooth.pid){
             struct timespec now;clock_gettime(CLOCK_MONOTONIC,&now);
             if((now.tv_sec-app.bluetooth.started.tv_sec)*1000000000LL+now.tv_nsec-app.bluetooth.started.tv_nsec>=5000000000LL){kill(app.bluetooth.pid,SIGKILL);}
@@ -784,6 +810,13 @@ int main(int argc, char **argv) {
                 if(count>6&&!memcmp(command,"error ",6)){
                     char message[180];snprintf(message,sizeof(message),"%.*s",(int)count-6,command+6);notice(&app,message);
                     snprintf(app.futurista.message,sizeof(app.futurista.message),"%s",message);app.launcher.dirty=app.launcher.wl!=NULL;
+                }
+                else if(count==13 && !memcmp(command,"record toggle",13)){
+                    GError *error=NULL;
+                    if(!recording_toggle(&app.recording,&error)){
+                        notice(&app,error?error->message:"Gravador indisponível");g_clear_error(&error);
+                    }else{app.info=false;}
+                    recording_status(&app);
                 }
                 else if(count==4 && !memcmp(command,"show",4)){
                     if(app.launcher.wl && !app.showing_controls && app.dock_closing){
@@ -814,6 +847,20 @@ int main(int argc, char **argv) {
                             if(app.bluetooth.error[0]){snprintf(app.futurista.message,sizeof(app.futurista.message),"%s",app.bluetooth.error);}
                             else{app.futurista.message[0]=0;}
                             app.launcher.dirty=app.launcher.wl!=NULL;
+                        } else if (child == app.microphone.pid) {
+                            bool playing=app.microphone.playing;
+                            bool ok=microphone_complete(&app.microphone,status);
+                            snprintf(app.futurista.message,sizeof(app.futurista.message),"%s",ok?"":
+                                playing?"Não foi possível reproduzir. Verifique a saída de som.":"Não foi possível gravar. Verifique o microfone e tente novamente.");
+                            fprintf(stderr,"Teste de microfone: %s.\n",ok?(playing?"reprodução concluída":"gravação pronta"):"falhou");
+                            app.launcher.dirty=app.launcher.wl!=NULL;
+                        } else if (child == app.recording.pid) {
+                            bool saved=recording_complete(&app.recording,status);
+                            recording_status(&app);
+                            if(saved){
+                                char message[180];snprintf(message,sizeof(message),"Gravação salva: %s",app.recording.path);
+                                fprintf(stderr,"%s\n",message);
+                            }else{notice(&app,"Gravação interrompida. Verifique a pasta de gravações e o espaço livre.");}
                         } else if (child == app.power_pid) {
                             app.power_pid = 0;
                             if (!WIFEXITED(status) || WEXITSTATUS(status)) {
@@ -833,6 +880,8 @@ cleanup:
     if(app.dock_frame){wl_callback_destroy(app.dock_frame);app.dock_frame=NULL;}
     if (result) { fprintf(stderr, "Shell falhou: Wayland=%d, errno=%d\n", app.display ? wl_display_get_error(app.display) : 0, errno); }
     if(app.media.cancel){media_finish(&app.media);}
+    microphone_finish(&app.microphone);
+    recording_finish(&app.recording);
     shell_control_close(app.control);
     futurista_finish(&app.futurista);
     bluetooth_finish(&app.bluetooth);

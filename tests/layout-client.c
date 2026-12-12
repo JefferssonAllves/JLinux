@@ -70,8 +70,9 @@ static void sized(void *data, struct xdg_toplevel *top, int32_t width, int32_t h
     (void)top;
     struct window *window = data;
     window->width = width; window->height = height;
-    bool active = false; uint32_t *state;
-    wl_array_for_each(state, states) { active |= *state == XDG_TOPLEVEL_STATE_ACTIVATED; }
+    bool active = false, maximized = false, fullscreen = false; uint32_t *state;
+    wl_array_for_each(state, states) { active |= *state == XDG_TOPLEVEL_STATE_ACTIVATED; maximized |= *state == XDG_TOPLEVEL_STATE_MAXIMIZED; fullscreen |= *state == XDG_TOPLEVEL_STATE_FULLSCREEN; }
+    printf("configure %d %d %d %d %d\n",window->id,width,height,maximized,fullscreen);
     printf("active %d %d\n", window->id, active); fflush(stdout);
 }
 static void closed(void *data, struct xdg_toplevel *top) { (void)data; (void)top; }
@@ -101,7 +102,7 @@ int main(void) {
             assert(sscanf(line, "%15s %d %d %d %d %d %d", command, &id, &parent, &minw, &minh, &maxw, &maxh) == 7);
             assert(id >= 0 && id < 12);
             struct window *window = &windows[id];
-            if (!strcmp(command, "create")) {
+            if (!strcmp(command, "create") || !strcmp(command,"maxcreate") || !strcmp(command,"fullcreate")) {
                 window->id = id;
                 window->surface = wl_compositor_create_surface(compositor);
                 window->xdg = xdg_wm_base_get_xdg_surface(shell, window->surface);
@@ -122,6 +123,10 @@ int main(void) {
                 char title[32]; snprintf(title, sizeof(title), "Layout-%d", id);
                 xdg_toplevel_set_title(window->top, title);
             }
+            if (!strcmp(command,"maximize") || !strcmp(command,"maxcreate") || !strcmp(command,"fullmax")) { xdg_toplevel_set_maximized(window->top); }
+            if (!strcmp(command,"unmaximize") || !strcmp(command,"normal") || !strcmp(command,"qtfullscreen")) { xdg_toplevel_unset_maximized(window->top); }
+            if (!strcmp(command,"normal") || !strcmp(command,"fullmax")) { xdg_toplevel_unset_fullscreen(window->top); }
+            if (!strcmp(command,"fullcreate") || !strcmp(command,"qtfullscreen")) { xdg_toplevel_set_fullscreen(window->top,NULL); }
             if (!strcmp(command, "minimize")) { xdg_toplevel_set_minimized(window->top); }
             if (!strcmp(command, "fullscreen")) { xdg_toplevel_set_fullscreen(window->top, NULL); }
             if (!strcmp(command, "restore")) { xdg_toplevel_unset_fullscreen(window->top); }

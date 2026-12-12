@@ -67,12 +67,21 @@ bool shell_control_dock(bool visible) {
     return sent;
 }
 
+bool shell_control_record(void) {
+    struct sockaddr_un addr;
+    if (!address(&addr, "jlinux-shell-control")) return false;
+    int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    if (fd < 0) return false;
+    bool sent = sendto(fd, "record toggle", 13, MSG_NOSIGNAL, (struct sockaddr *)&addr, sizeof(addr)) == 13;
+    close(fd); return sent;
+}
+
 int shell_control_open(void){return open_control("jlinux-shell-control");}
 void shell_control_close(int fd){close_control(fd,"jlinux-shell-control");}
 int window_control_open(void){return open_control("jlinux-window-control");}
 void window_control_close(int fd){close_control(fd,"jlinux-window-control");}
 bool window_control_launch(int index){
-    if(index<0||index>=DOCK_APP_COUNT||index==4){return false;}
+    if(index<0||index>=DOCK_APP_COUNT){return false;}
     struct sockaddr_un addr;if(!address(&addr,"jlinux-window-control")){return false;}
     int fd=socket(AF_UNIX,SOCK_DGRAM|SOCK_NONBLOCK|SOCK_CLOEXEC,0);if(fd<0){return false;}
     unsigned char command=(unsigned char)index;
