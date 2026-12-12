@@ -31,7 +31,7 @@ with pathlib.Path(os.environ['DOCK_TEST'],'calls').open('a') as out:out.write(js
 ''');mock.chmod(0o755)
     (commands/'foot').symlink_to(mock)
     entries={'brave-browser.desktop':'brave','Neovim-Code.desktop':'nvim',
-             'org.jlinux.Files.desktop':'files','org.freecad.FreeCAD.desktop':'freecad','org.godotengine.Godot.desktop':'godot','org.jlinux.WhatsApp.desktop':'whatsapp',
+             'org.kde.dolphin.desktop':'files','org.freecad.FreeCAD.desktop':'freecad','org.godotengine.Godot.desktop':'godot','org.jlinux.WhatsApp.desktop':'whatsapp',
              'com.github.KRTirtho.Spotube.desktop':'spotube','org.vinegarhq.Sober.desktop':'roblox','org.jlinux.Netflix.desktop':'netflix'}
     for entry,name in entries.items():
         (apps/entry).write_text(f'[Desktop Entry]\nType=Application\nName={name}\nExec=dock-test {name} %f\n')

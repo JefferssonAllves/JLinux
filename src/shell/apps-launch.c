@@ -7,7 +7,7 @@ static const struct {const char *name, *desktop, *icon;} apps[] = {
     {"Brave", "brave-browser.desktop", "brave-desktop"},
     {"Terminal", "foot.desktop", "foot"},
     {"Neovim", "Neovim-Code.desktop", "nvim"},
-    {"Arquivos", "org.jlinux.Files.desktop", "system-file-manager"},
+    {"Arquivos", "org.kde.dolphin.desktop", "system-file-manager"},
     {"FreeCAD", "org.freecad.FreeCAD.desktop", "org.freecad.FreeCAD"},
     {"Roblox", "org.vinegarhq.Sober.desktop", "org.vinegarhq.Sober"},
     {"Godot", "org.godotengine.Godot.desktop", "godot"},
@@ -24,7 +24,7 @@ bool dock_app_matches(int index,const char *id,const char *title){
     if(index == 0){return !g_ascii_strcasecmp(id,"brave-browser")||!g_ascii_strcasecmp(id,"brave");}
     if(index == 1){return !strcmp(id,"org.jlinux.Terminal")||!strcmp(id,"foot");}
     if(index == 2){return !strcmp(id,"org.jlinux.Neovim")||!strcmp(id,"nvim")||!strcmp(id,"Neovim-Code");}
-    if(index == 3){return !strcmp(id,"org.jlinux.Files");}
+    if(index == 3){return !strcmp(id,"org.kde.dolphin");}
     if(index == 4){return !g_ascii_strcasecmp(id,"FreeCAD")||!g_ascii_strcasecmp(id,"org.freecad.FreeCAD");}
     if(index == 5){return !strcmp(id,"org.vinegarhq.Sober")||!g_ascii_strcasecmp(id,"sober");}
     if(index == 6){return !g_ascii_strcasecmp(id,"org.godotengine.Godot")||!g_ascii_strcasecmp(id,"Godot");}

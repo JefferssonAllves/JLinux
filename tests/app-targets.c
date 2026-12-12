@@ -5,7 +5,7 @@ int main(void){
  const struct {int index;const char *id;} cases[]={
  {0,"brave-browser"},{0,"Brave-browser"},{1,"foot"},{1,"org.jlinux.Terminal"},
  {2,"org.jlinux.Neovim"},
- {3,"org.jlinux.Files"},{4,"FreeCAD"},{4,"org.freecad.FreeCAD"},{5,"org.vinegarhq.Sober"},{5,"sober"},
+ {3,"org.kde.dolphin"},{4,"FreeCAD"},{4,"org.freecad.FreeCAD"},{5,"org.vinegarhq.Sober"},{5,"sober"},
  {6,"org.godotengine.Godot"},{6,"Godot"},{7,"org-spotube-spotube-MainKt"},
  {7,"com.github.KRTirtho.Spotube"},{8,"org.jlinux.WhatsApp"},
  {8,"brave-web.whatsapp.com__-Default"},{9,"org.jlinux.Netflix"},{9,"brave-www.netflix.com__-Default"}};
@@ -18,7 +18,7 @@ int main(void){
  assert(!strcmp(dock_app_desktop(4),"org.freecad.FreeCAD.desktop"));
  assert(!strcmp(dock_app_desktop(6),"org.godotengine.Godot.desktop"));
  assert(!strcmp(dock_app_icon_name(6),"godot"));
- assert(!dock_app_matches(4,"org.jlinux.Files","Files"));
+ assert(!dock_app_matches(4,"org.kde.dolphin","Files"));
  assert(!dock_app_matches(0,NULL,"Brave"));
  assert(dock_app_matches(9,"brave-browser","Netflix"));
  assert(!dock_app_matches(9,"brave-browser","WhatsApp"));
