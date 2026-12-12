@@ -1,5 +1,9 @@
 # Plano central do JLinux
 
+## Data e hora na barra ativa — feature/left-panel-clock
+
+Aplicado ao Waybar da sessão Hyprland: clock no modules-left, mantendo formato, calendário e estilo existentes. JSON validado e Waybar recarregado sem encerrar sessão. Não instalado o pacote C preparado inicialmente; mudança nativa revertida. Evidência em docs/validation-left-panel-clock.md.
+
 ## FreeCAD no dock e tema escuro — feature/freecad-dark-dock
 
 FreeCAD substitui Configurações na posição 4 do dock, incluindo ícone, lançamento e foco de janela existente. Configurações permanece acessível na central de controles da barra superior. Testes de catálogo, ícones, lançamento e microfone atualizados para o novo acesso; 54 testes release/headless passaram. Preferência escura do usuário aplicada via GSettings e configurações GTK 3/4; tema nativo FreeCAD Dark validado em instância de teste. Instalação e aplicação final no FreeCAD serão registradas após os checks.
