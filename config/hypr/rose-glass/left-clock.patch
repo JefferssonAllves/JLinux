@@ -1,0 +1,10 @@
+--- waybar.json
++++ waybar.json
+@@ -3,4 +3,6 @@
+   "position": "bottom",
+   "height": 48,
+-  "modules-left": [],
++  "modules-left": [
++    "clock"
++  ],
+   "modules-center": [
