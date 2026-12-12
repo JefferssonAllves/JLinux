@@ -1,0 +1,20 @@
+--- waybar.json
++++ waybar.json
+@@ -30,7 +30,7 @@
+   "pulseaudio": {
+     "format": "<span size=\"large\">{icon}</span>  {volume}%",
+     "format-muted": "<span size=\"large\">󰖁</span>  {volume}%",
+-    "on-click": "\"$HOME/.local/bin/noctalia\" msg panel-toggle control-center audio",
++    "on-click": "GDK_BACKEND=wayland python3 \"$HOME/.config/hypr/rose-glass/quick-controls.py\" audio",
+     "format-icons": {
+       "headphone": "󰋋",
+       "default": [
+@@ -49,7 +49,7 @@
+     "format-ethernet": "<span size=\"large\">󰈀</span>",
+     "format-disconnected": "<span size=\"large\">󰤭</span>",
+     "tooltip-format-wifi": "{essid} · {signalStrength}%",
+-    "on-click": "\"$HOME/.local/bin/noctalia\" msg panel-toggle control-center network",
++    "on-click": "GDK_BACKEND=wayland python3 \"$HOME/.config/hypr/rose-glass/quick-controls.py\" network",
+     "format-linked": "<span size=\"large\">󰈂</span>",
+     "format-icons": [
+       "󰤯",

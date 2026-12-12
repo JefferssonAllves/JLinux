@@ -5,12 +5,14 @@ import gi
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk,GLib,Gio
 spec=importlib.util.spec_from_file_location('quick',sys.argv[1]);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+module.SECTION = sys.argv[2] if len(sys.argv) > 2 else "all"
 calls=[]
 def command(*args):
     calls.append(args)
     if args[:2]==('wpctl','get-volume'):return 'Volume: 0.50'
     if args[:3]==('nmcli','radio','wifi'):return 'enabled'
     if args[:2]==('bluetoothctl','show'):return 'Powered: yes'
+    if '--terse' in args:return '*:90:WPA2:Test:Network\n:70:WPA2:Other'
     return None
 module.command=command
 app=Gtk.Application(application_id='org.jlinux.QuickTest',flags=Gio.ApplicationFlags.NON_UNIQUE)
@@ -29,8 +31,17 @@ def activate(app):
                 for top in Gtk.Window.list_toplevels():
                     if isinstance(top,Gtk.MessageDialog):top.response(Gtk.ResponseType.CANCEL)
                 return False
-            for label in ('Desligar','Reiniciar','Sair'):
-                GLib.timeout_add(100,cancel);buttons[label].clicked()
+            scales=[w for w in children(window) if isinstance(w,Gtk.Scale)]
+            if module.SECTION == 'all':
+                for label in ('Desligar','Reiniciar','Sair'):
+                    GLib.timeout_add(100,cancel);buttons[label].clicked()
+            else:
+                assert not any(label in buttons for label in ('Desligar','Reiniciar','Sair','Dispositivos…'))
+                assert len(scales) == (1 if module.SECTION == 'audio' else 0)
+                if module.SECTION == 'network':
+                    assert '✓ Test:Network · 90%' in buttons
+                else:
+                    assert not any(args[0] in ('nmcli','bluetoothctl') for args in calls)
             assert not any(args[0] in ('systemctl','hyprctl') for args in calls)
             assert 'Modo avião' not in buttons
             window.destroy()
@@ -39,4 +50,4 @@ def activate(app):
     GLib.timeout_add(400,test)
 app.connect('activate',activate);app.run([])
 if errors:raise errors[0]
-print('Quick panel: three power confirmations cancelled; no power/radio changes.')
+print('Quick panel:', module.SECTION, 'passed; no power/radio changes.')

@@ -1,4 +1,5 @@
 import os
+import sys
 import subprocess
 
 import gi
@@ -69,27 +70,39 @@ def brightness_state(output):
     return None
 
 
+SECTION = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("audio", "network") else "all"
+
 def activate(app):
-    if window := app.get_active_window():
+    if window := next(iter(app.get_windows()), None):
         window.destroy()
         return
 
     window = Gtk.ApplicationWindow(application=app, title="Ajustes rápidos")
     window.set_decorated(False)
-    window.set_default_size(360, -1)
+    window.set_default_size(340, -1)
     GtkLayerShell.init_for_window(window)
     GtkLayerShell.set_namespace(window, "rose-quick-controls")
     GtkLayerShell.set_layer(window, GtkLayerShell.Layer.OVERLAY)
-    GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.EXCLUSIVE)
+    GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.ON_DEMAND)
+    right_margin, bottom_margin = 12, 2
     for edge in (GtkLayerShell.Edge.BOTTOM, GtkLayerShell.Edge.RIGHT):
         GtkLayerShell.set_anchor(window, edge, True)
-        GtkLayerShell.set_margin(window, edge, 60 if edge == GtkLayerShell.Edge.BOTTOM else 12)
+        GtkLayerShell.set_margin(window, edge, bottom_margin if edge == GtkLayerShell.Edge.BOTTOM else right_margin)
 
     screen = window.get_screen()
     if visual := screen.get_rgba_visual():
         window.set_visual(visual)
     style = Gtk.CssProvider()
-    style.load_from_data(STYLE)
+    simple_style = b"""
+#controls { padding: 12px; border-radius: 10px; background-image: none; background-color: #211727; }
+#controls .title { font-size: 14px; font-weight: 600; }
+#controls .card { padding: 0; background: transparent; }
+#controls button { border-radius: 6px; min-height: 26px; background: transparent; }
+#controls button:hover { background: #392c43; }
+#controls button:checked { background: #49334e; color: #f3abd9; }
+#controls button:disabled { background: transparent; color: #dec2df; }
+""" if SECTION != "all" else b""
+    style.load_from_data(STYLE + simple_style)
     Gtk.StyleContext.add_provider_for_screen(screen, style, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, name="controls")
@@ -115,12 +128,13 @@ def activate(app):
         return button
 
     header = Gtk.Box(spacing=8)
-    title = Gtk.Label(label="Ajustes rápidos", xalign=0)
+    title = Gtk.Label(label={"audio":"Som", "network":"Wi-Fi", "all":"Ajustes rápidos"}[SECTION], xalign=0)
     title.get_style_context().add_class("title")
     header.pack_start(title, True, True, 0)
     close = icon_button("window-close-symbolic", "Fechar (Esc)")
     close.connect("clicked", lambda _: window.destroy())
-    header.pack_end(close, False, False, 0)
+    if SECTION == "all":
+        header.pack_end(close, False, False, 0)
     panel.add(header)
 
     def toggle(label, active, update):
@@ -144,8 +158,8 @@ def activate(app):
         return button
 
     links = Gtk.Box(spacing=8, homogeneous=True)
-    wifi = command("nmcli", "radio", "wifi")
-    bluetooth = command("bluetoothctl", "show") or ""
+    wifi = command("nmcli", "radio", "wifi") if SECTION != "audio" else None
+    bluetooth = (command("bluetoothctl", "show") or "") if SECTION == "all" else ""
     for label, active, update, manager, manager_args in (
         ("Wi-Fi", wifi == "enabled" if wifi in ("enabled", "disabled") else None,
          lambda on: command("nmcli", "radio", "wifi", "on" if on else "off"),
@@ -154,13 +168,40 @@ def activate(app):
          lambda on: command("bluetoothctl", "power", "on" if on else "off"),
          "Dispositivos…", ("blueman-manager",)),
     ):
-        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        if SECTION == "audio" or (SECTION == "network" and label != "Wi-Fi"):
+            continue
+        column = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL if SECTION == "network" else Gtk.Orientation.VERTICAL, spacing=8)
         column.add(toggle(label, active, update))
         button = Gtk.Button(label=manager)
         button.connect("clicked", lambda _, args=manager_args: open_manager(*args))
         column.add(button)
         links.add(column)
-    panel.add(links)
+    if SECTION != "audio":
+        panel.add(links)
+    if SECTION == "network":
+        networks = command("nmcli", "--terse", "--escape", "no", "-f", "IN-USE,SIGNAL,SECURITY,SSID", "device", "wifi", "list", "--rescan", "no")
+        listing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        seen = set()
+        for line in (networks or "").splitlines():
+            fields = line.split(":", 3)
+            if len(fields) != 4 or not fields[3] or fields[3] in seen:
+                continue
+            active, strength, security, ssid = fields
+            seen.add(ssid)
+            button = Gtk.Button(label=("✓ " if active == "*" else "") + ssid + " · " + strength + "%")
+            button.set_tooltip_text("Rede conectada" if active == "*" else "Conectar · autenticação em janela separada" )
+            button.set_sensitive(active != "*")
+            button.connect("clicked", lambda _, name=ssid: open_manager("foot", "--title=Conectar ao Wi-Fi", "nmcli", "--ask", "device", "wifi", "connect", name))
+            listing.add(button)
+        if not seen:
+            listing.add(Gtk.Label(label="Nenhuma rede disponível."))
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_min_content_height(120)
+        scroll.set_max_content_height(250)
+        scroll.set_propagate_natural_height(True)
+        scroll.add(listing)
+        panel.add(scroll)
 
     def slider(label, icon, value, minimum, update, action=None):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -208,16 +249,18 @@ def activate(app):
         card.add(scale)
         panel.add(card)
 
-    sink = "@DEFAULT_AUDIO_SINK@"
-    volume, muted = audio_state(command("wpctl", "get-volume", sink))
-    slider("Volume", "audio-volume-high-symbolic", volume, 0,
-           lambda value: command("wpctl", "set-volume", sink, f"{value}%"),
-           toggle("Mudo", muted if volume is not None else None,
-                  lambda on: command("wpctl", "set-mute", sink, str(int(on)))))
-    backlight = ("brightnessctl", "--class=backlight")
-    slider("Brilho", "display-brightness-symbolic",
-           brightness_state(command(*backlight, "--machine-readable", "info")), 2,
-           lambda value: command(*backlight, "set", f"{value}%"))
+    if SECTION != "network":
+        sink = "@DEFAULT_AUDIO_SINK@"
+        volume, muted = audio_state(command("wpctl", "get-volume", sink))
+        slider("Volume", "audio-volume-high-symbolic", volume, 0,
+               lambda value: command("wpctl", "set-volume", sink, f"{value}%"),
+               toggle("Mudo", muted if volume is not None else None,
+                      lambda on: command("wpctl", "set-mute", sink, str(int(on)))))
+    if SECTION == "all":
+        backlight = ("brightnessctl", "--class=backlight")
+        slider("Brilho", "display-brightness-symbolic",
+               brightness_state(command(*backlight, "--machine-readable", "info")), 2,
+               lambda value: command(*backlight, "set", f"{value}%"))
 
     power = Gtk.Box(spacing=6, homogeneous=True)
     actions = {
@@ -225,7 +268,11 @@ def activate(app):
         "Reiniciar": ("systemctl", "reboot"),
         "Sair": ("hyprctl", "dispatch", "hl.dsp.exit()"),
     }
+    confirming_power = False
+
     def confirm_power(_, name):
+        nonlocal confirming_power
+        confirming_power = True
         dialog = Gtk.MessageDialog(transient_for=window, modal=True,
             message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
             text=name + " o computador?" if name != "Sair" else "Sair da sessão?")
@@ -233,6 +280,7 @@ def activate(app):
         dialog.add_buttons("Cancelar", Gtk.ResponseType.CANCEL, "Confirmar", Gtk.ResponseType.OK)
         response = dialog.run()
         dialog.destroy()
+        confirming_power = False
         if response == Gtk.ResponseType.OK:
             if command(*actions[name]) is None:
                 report("Não foi possível concluir a ação.")
@@ -240,7 +288,8 @@ def activate(app):
         button = Gtk.Button(label=name)
         button.connect("clicked", confirm_power, name)
         power.add(button)
-    panel.add(power)
+    if SECTION == "all":
+        panel.add(power)
     panel.add(status)
 
     def escape(_, event):
@@ -249,6 +298,12 @@ def activate(app):
             return True
         return False
 
+    def dismiss_on_focus_loss(window, _event):
+        if not confirming_power:
+            window.destroy()
+        return False
+
+    window.connect("focus-out-event", dismiss_on_focus_loss)
     window.connect("key-press-event", escape)
     reveal = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_UP, transition_duration=180)
     reveal.add(panel)
@@ -258,6 +313,6 @@ def activate(app):
 
 
 if __name__ == "__main__":
-    app = Gtk.Application(application_id="org.jlinux.RoseQuickControls")
+    app = Gtk.Application(application_id="org.jlinux.RoseQuickControls." + SECTION)
     app.connect("activate", activate)
-    raise SystemExit(app.run())
+    raise SystemExit(app.run([]))
