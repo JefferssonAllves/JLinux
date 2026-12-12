@@ -1,0 +1,28 @@
+--- hyprland.lua
++++ hyprland.lua
+@@ -342,21 +342,21 @@
+         bar_button_padding = 6,
+         bar_part_of_window = true,
+         bar_precedence_over_border = true,
+-        icon_on_hover = true,
++        icon_on_hover = false,
+         inactive_button_color = "rgb(795b83)",
+         on_double_click = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+     } } })
+ 
+     hl.plugin.hyprbars.add_button({
+-        bg_color = "rgb(ffa5c3)", fg_color = "rgb(302037)", size = 12, icon = "×",
++        bg_color = "rgb(ffa5c3)", fg_color = "rgb(302037)", size = 12, icon = "",
+         action = [[hyprctl dispatch 'hl.dsp.window.close()']],
+     })
+     hl.plugin.hyprbars.add_button({
+-        bg_color = "rgb(dbb5fa)", fg_color = "rgb(302037)", size = 12, icon = "□",
++        bg_color = "rgb(dbb5fa)", fg_color = "rgb(302037)", size = 12, icon = "",
+         action = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+     })
+     hl.plugin.hyprbars.add_button({
+-        bg_color = "rgb(b492cf)", fg_color = "rgb(302037)", size = 12, icon = "−",
++        bg_color = "rgb(b492cf)", fg_color = "rgb(302037)", size = 12, icon = "",
+         action = [[hyprctl eval 'minimize_window()']],
+     })
+ end

@@ -1,5 +1,9 @@
 # Plano central do JLinux
 
+## Bolinhas sem símbolos — style/window-buttons-dots
+
+Aplicado em hyprbars: ícones vazios e hover sem caracteres. Reload sem erros; hover dos três botões conferido em capturas do monitor. Ações preservadas, sem clicar/encerrar aplicativos no teste. Evidência em docs/validation-window-buttons-dots.md.
+
 ## Idioma português — fix/desktop-portuguese
 
 Aplicado no Hyprland ativo e na ativação D-Bus/systemd, com persistência por usuário. locale iniciado pelo compositor e calendário na tela confirmaram pt_BR. Teclado e apps abertos preservados. Evidência em docs/validation-desktop-portuguese.md.
