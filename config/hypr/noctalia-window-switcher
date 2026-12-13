@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+for socket in "$XDG_RUNTIME_DIR"/noctalia-wayland-*.sock; do
+    [ -S "$socket" ] || continue
+    display=${socket##*/noctalia-}
+    export WAYLAND_DISPLAY=${display%.sock}
+    break
+done
+exec "$HOME/.local/bin/noctalia" msg window-switcher "$@"
