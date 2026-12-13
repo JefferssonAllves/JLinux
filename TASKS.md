@@ -568,3 +568,7 @@ ASan/UBSan. Instalação em conclusão; ativação no próximo login.
 ## Arquivos: menu de contexto e miniaturas — feature/files-context-thumbnails
 
 Implementado em C: menu por botão direito/teclado, copiar/recortar/colar, seleção múltipla, renomear, criar pasta/arquivo, lixeira com confirmação, propriedades, ocultos, atualizar e terminal. Miniaturas de imagens com cache limitado e aproveitamento de cache padrão para outros tipos. Proposta gerada e prévia nativa em docs/design/files-complete-{concept,native}.png; contratos, controles e limites em docs/file-manager.md. Integração de clipboard entre aplicativos e geração de prévias de vídeo/PDF permanecem pendentes; não declarar gerenciador final completo.
+
+## Migração Dolphin → Luciole (13/12/2026)
+
+Luciole 1.0.0-1 instalado do repositório Arch e iniciado na sessão Hyprland com EGL AMD. MIME inode/directory, Super+E, jf e ação Arquivos das configurações locais apontam para Luciole. Dolphin removido via pacman sem ignorar dependências. Pacote JLinux migrado para 0.5.0.r160.gd49fcfe-2: payload dos arquivos instalados preservado, dependência Dolphin substituída por Luciole e MIME global atualizado; receita temporária em ~/.cache/jlinux-luciole-migration. Configuração pessoal do Dolphin preservada e desktop entry local desativado. Fonte do dock JLinux e fixtures atualizados; essa alteração de código do dock não foi compilada/ativada nesta migração Hyprland. Testes de operações do Luciole não executados.
