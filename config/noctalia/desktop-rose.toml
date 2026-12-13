@@ -72,10 +72,10 @@ show_week_numbers = false
 [desktop_widgets.widget.rose-media]
 type = "media_player"
 output = "HDMI-A-1"
-cx = 1340.0
-cy = 565.0
-box_width = 360.0
-box_height = 180.0
+cx = 315.0
+cy = 500.0
+box_width = 510.0
+box_height = 310.0
 placement_width = 1600.0
 placement_height = 900.0
 enabled = true
@@ -83,15 +83,16 @@ enabled = true
 [desktop_widgets.widget.rose-media.settings]
 background = true
 background_color = "surface"
-background_opacity = 0.65
+background_opacity = 0.84
 background_radius = 20
 background_padding = 16
-layout = "horizontal"
+layout = "vertical"
 font_family = "Nunito"
 color = "#FFFFFF"
-album_art_background = false
-audio_visualizer = false
-hide_when_no_media = true
+album_art_background = true
+album_art_blur = 32
+audio_visualizer = true
+hide_when_no_media = false
 
 [desktop_widgets.widget.rose-cpu]
 type = "sysmon"
