@@ -1,5 +1,25 @@
 # Plano central do JLinux
 
+## FreeCAD no dock e tema escuro — feature/freecad-dark-dock
+
+FreeCAD substitui Configurações na posição 4 do dock, incluindo ícone, lançamento e foco de janela existente. Configurações permanece acessível na central de controles da barra superior. Testes de catálogo, ícones, lançamento e microfone atualizados para o novo acesso; 54 testes release/headless passaram. Preferência escura do usuário aplicada via GSettings e configurações GTK 3/4; tema nativo FreeCAD Dark validado em instância de teste. Instalação e aplicação final no FreeCAD serão registradas após os checks.
+
+## Maximização e tela cheia — fix/window-maximize-fullscreen
+
+Corrige pedidos de maximização/restauração descartados durante tela cheia, captura do tamanho anterior em pedidos agrupados antes de commit e restauração indevida ao repetir unset_fullscreen. Mantém os tamanhos solicitados inicialmente e os caminhos de botões, atalhos e encaixe. Novo teste xdg-shell reproduziu a perda de estado na versão anterior e passou após a correção. 54 testes release/headless passaram; Qt 6.12 e FreeCAD 1.1.4 reais também passaram em sessões headless isoladas pelo ciclo normal (1000×600), maximizada (1280×684), tela cheia (1280×720), maximizada e normal. Isso não comprova ausência de todos os bugs de janelas nem valida renderização GPU. Os 54 checks do pacote também passaram. Instalado `jlinux-desktop-git 0.5.0.r156.g8f2954b-1`, com 34 arquivos sem ausências e backup em `/var/backups/jlinux-before-window-states-8f2954b/`. PR #135. A janela principal do FreeCAD na sessão ativa foi maximizada pelo atalho; a correção do compositor será ativada no próximo login, sem encerrar aplicativos.
+
+## Teste de microfone — feature/microphone-test
+
+Configurações → Microfone contém Gravar (8 segundos) e Reproduzir. Usa a entrada e saída padrão do PipeWire, arquivo temporário privado, feedback de operação e bloqueio de cliques concorrentes. Fechar a tela/trocar de seção durante a operação cancela o teste; fechar o shell remove o áudio. 53 testes release/headless passaram, incluindo fixtures de falha, repetição e limpeza; prévia nativa inspecionada. Os 53 checks do pacote também passaram. Instalado `jlinux-desktop-git 0.5.0.r154.gebdc3f0-1` (34 arquivos sem ausências); prévia do binário instalado validada. Backup em `/var/backups/jlinux-before-microphone-ebdc3f0/`. PR #134, dependente do #133. Ativação no próximo login; sessão atual preservada. Áudio físico pelos botões ainda não validado.
+
+## Godot no dock — feature/godot-dock
+
+Godot substitui o Monitor/btop na posição 6 do dock circular, incluindo nome, ícone, lançamento desktop e reconhecimento de janela existente. O atalho correspondente nas configurações acompanha o catálogo. Fixtures de lançamento e testes de ícone/foco atualizados; 52 testes release/headless e os 52 checks do pacote passaram; configurações/renderização também foram repetidos após o ajuste do rótulo. Pacote `jlinux-desktop-git 0.5.0.r152.g8aa9cff-1` instalado, com 34 arquivos sem ausências. Backup do pacote anterior em `/var/backups/jlinux-before-godot-8aa9cff/`. PR #133. Aplicação no próximo login: a sessão atual não suporta recarga segura do shell/compositor.
+
+## Gravador de tela — feature/screen-recorder
+
+**Implementado e validado na branch:** Shift+Print inicia/para MP4, indicador REC/tempo na top bar, nomes exclusivos e finalização do processo. 51 testes release passaram; integração de gravação também passou em ASan/UBSan. Instalação/ativação e limites em docs/validation-screen-recorder.md.
+
 ## Navegador visível no dock — fix/visible-browser-dock
 
 O ID `org.jlinux.Browser.desktop` já estava fixado, mas ficava fora das três posições visíveis após iniciar o shell. O dock passa a quatro posições/292 px: Arquivos, Terminal, Codex e o primeiro app fixado aparecem juntos. A roda continua acessando apps além do primeiro; botões vazios não executam comandos. Tests de clique/posição atualizados para o shell e modo `--dock-panel`, verificando que o atalho persistido abre sem rolar. Preferências e instalação separada do navegador preservadas. Instalação/ativação e resultados finais serão registrados após os checks.
@@ -544,3 +564,11 @@ Implementado: janelas maximizadas sem bordas externas, halo ou sombra e sem
 folga de borda na área útil. Cabeçalho e botões preservados; restaurar repõe
 moldura normal. Testes de geometria atualizados e moldura validada com
 ASan/UBSan. Instalação em conclusão; ativação no próximo login.
+
+## Arquivos: menu de contexto e miniaturas — feature/files-context-thumbnails
+
+Implementado em C: menu por botão direito/teclado, copiar/recortar/colar, seleção múltipla, renomear, criar pasta/arquivo, lixeira com confirmação, propriedades, ocultos, atualizar e terminal. Miniaturas de imagens com cache limitado e aproveitamento de cache padrão para outros tipos. Proposta gerada e prévia nativa em docs/design/files-complete-{concept,native}.png; contratos, controles e limites em docs/file-manager.md. Integração de clipboard entre aplicativos e geração de prévias de vídeo/PDF permanecem pendentes; não declarar gerenciador final completo.
+
+## Migração Dolphin → Luciole (13/12/2026)
+
+Luciole 1.0.0-1 instalado do repositório Arch e iniciado na sessão Hyprland com EGL AMD. MIME inode/directory, Super+E, jf e ação Arquivos das configurações locais apontam para Luciole. Dolphin removido via pacman sem ignorar dependências. Pacote JLinux migrado para 0.5.0.r160.gd49fcfe-2: payload dos arquivos instalados preservado, dependência Dolphin substituída por Luciole e MIME global atualizado; receita temporária em ~/.cache/jlinux-luciole-migration. Configuração pessoal do Dolphin preservada e desktop entry local desativado. Fonte do dock JLinux e fixtures atualizados; essa alteração de código do dock não foi compilada/ativada nesta migração Hyprland. Testes de operações do Luciole não executados.
