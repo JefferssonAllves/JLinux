@@ -1,0 +1,27 @@
+schema_version = 1
+[browser]
+color_scheme = "auto"
+background_opacity = 0.90
+corner_radius_scale = 1.0
+view_mode = "grid"
+grid_icon_size = 80
+list_icon_size = 32
+density = "comfortable"
+show_sidebar = true
+sidebar_width = 220
+show_preview = true
+preview_width = 300
+always_show_status_bar = true
+always_show_tab_bar = true
+context_menu_icons = true
+compact_menus = false
+show_parent_button = true
+show_new_folder_button = true
+show_view_switch = true
+directories_first = true
+activation_mode = "double_click"
+reduce_animations = false
+confirm_permanent_deletion = true
+confirm_drive_removal = true
+terminal_command = "foot"
+use_ssd = true
