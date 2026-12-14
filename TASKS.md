@@ -447,3 +447,7 @@ Implementados limite superior do arraste e da elevação visual, prévia de áre
 30 testes locais release passaram, incluindo encaixe normal, movimento reduzido e fechamento na posição limitada. Pacote/instalação serão registrados na conclusão. Sem substituir sessão, testes de VT ou benchmark físico.
 
 TOP-BAR-SNAP — instalado `0.5.0.r104.g299b482-1`, 23 arquivos sem ausências. 30/30 testes locais release e 30/30 do pacote; CI do código 299b482 aprovado. PR #79 enviado, sem merge. Backup/versão em docs/arch-installation.md. Sessão preservada; ativação no próximo login. Sem teste físico DRM/VT ou benchmark.
+
+## Arraste fluido no Hyprland com Winsnap
+
+Atualizado na sessão ativa e testado nas três bordas. Evidências e recuperação em docs/validation-hyprland-smooth-window-drag.md.

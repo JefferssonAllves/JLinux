@@ -1,0 +1,22 @@
+--- hyprland.lua
++++ hyprland.lua
+@@ -104 +104 @@
+-        snap = { enabled = true },
++        snap = { enabled = true, monitor_gap = 0 },
+@@ -501 +500,0 @@
+-local titlebar_pointer_held = false
+@@ -503 +501,0 @@
+-    if titlebar_pointer_held then return end
+@@ -520 +517,0 @@
+-titlebar_guard = hl.timer(keep_titlebars_visible, {timeout=50, type="repeat"})
+@@ -523,10 +519,0 @@
+-
+--- Observe buttons without consuming the application's click or drag.
+-for _, button in ipairs({272, 273, 274}) do
+-    hl.bind("mouse:" .. button, function()
+-        titlebar_pointer_held = true
+-    end, {non_consuming=true, ignore_mods=true})
+-    hl.bind("mouse:" .. button, function()
+-        titlebar_pointer_held = false
+-    end, {non_consuming=true, ignore_mods=true, release=true})
+-end
