@@ -17,13 +17,28 @@ index fbe6c1f..15280af 100644
 +            GradientStop { position: 1; color: "#48c59aff" }
 +        }
 diff --git a/src/daemon.cpp b/src/daemon.cpp
-index 52636c8..f3c7d13 100644
+index 52636c8..bfb6ac1 100644
 --- a/src/daemon.cpp
 +++ b/src/daemon.cpp
-@@ -80 +80,9 @@ DragSnapDaemon::DragSnapDaemon(QObject *parent)
+@@ -80 +80,24 @@ DragSnapDaemon::DragSnapDaemon(QObject *parent)
 -                auto applySnap = [this, address, rect, wasFloating, fullscreenMode] {
 +                auto applySnap = [this, address, zone, rect, wasFloating, fullscreenMode] {
 +                    if (zone == "maximize") {
++                        // The cursor can reach a different output before the window's center crosses it.
++                        const auto sample = HyprSocket::queryDragSample(m_cmdSocket, m_lastSnapshot.hyprbarsEnabled);
++                        for (const auto &monitor : m_lastSnapshot.monitors) {
++                            if (!monitor.logicalBounds().contains(rect.outerRect.center()))
++                                continue;
++                            if (sample.ok && sample.hasWindow && sample.window.address == address
++                                && sample.window.monitorId != monitor.id && monitor.activeWorkspaceId > 0) {
++                                const auto move = QStringLiteral(
++                                    "dispatch hl.dsp.window.move({ workspace = %1, follow = false, window = \"address:%2\" })")
++                                    .arg(monitor.activeWorkspaceId).arg(address);
++                                if (HyprSocket::request(m_cmdSocket, move.toUtf8()).trimmed() != "ok")
++                                    return;
++                            }
++                            break;
++                        }
 +                        const QString cmd = QStringLiteral(
 +                            "dispatch hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"set\", window = \"address:%1\" })").arg(address);
 +                        if (HyprSocket::request(m_cmdSocket, cmd.toUtf8()).trimmed() == "ok") {
@@ -31,14 +46,14 @@ index 52636c8..f3c7d13 100644
 +                            return;
 +                        }
 +                    }
-@@ -298,0 +307,20 @@ void DragSnapDaemon::handleEventLine(const QByteArray &line) {
+@@ -298,0 +322,20 @@ void DragSnapDaemon::handleEventLine(const QByteArray &line) {
 +        // Keep the titlebar reachable after a free drop, without moving the
 +        // window while Hyprland still owns the drag.
 +        if (sample.ok && sample.hasWindow && sample.window.floating && !sample.window.fullscreen) {
 +            for (const auto &monitor : m_lastSnapshot.monitors) {
 +                if (monitor.id != sample.window.monitorId)
 +                    continue;
-+                const int minimumY = monitor.usableArea().top() + (sample.window.hasTitlebar ? 24 : 0) + 2;
++                const int minimumY = monitor.usableArea().top() + (sample.window.hasTitlebar ? m_lastSnapshot.titlebarHeight : 0) + m_lastSnapshot.borderSize;
 +                if (sample.window.y >= minimumY)
 +                    break;
 +                const auto dropped = HyprSocket::queryDragSample(m_cmdSocket, m_lastSnapshot.hyprbarsEnabled);
@@ -53,15 +68,52 @@ index 52636c8..f3c7d13 100644
 +            }
 +        }
 diff --git a/src/dragsnap.cpp b/src/dragsnap.cpp
-index bf93a13..5882332 100644
+index bf93a13..294361d 100644
 --- a/src/dragsnap.cpp
 +++ b/src/dragsnap.cpp
-@@ -278 +278 @@ void DragSnapController::updatePreviewForSample(const DragSample &sample) {
+@@ -0,0 +1 @@
++#include <algorithm>
+@@ -257,18 +257,0 @@ void DragSnapController::cancel() {
+-MonitorInfo DragSnapController::monitorForCursor(const QPoint &cursor, int fallbackMonitorId) const {
+-    for (const MonitorInfo &m : m_monitors) {
+-        if (m.logicalBounds().contains(cursor))
+-            return m;
+-    }
+-    for (const MonitorInfo &m : m_monitors) {
+-        if (m.id == fallbackMonitorId)
+-            return m;
+-    }
+-    for (const MonitorInfo &m : m_monitors) {
+-        if (m.focused)
+-            return m;
+-    }
+-    if (!m_monitors.isEmpty())
+-        return m_monitors.first();
+-    return MonitorInfo{};
+-}
+-
+@@ -276 +259,8 @@ void DragSnapController::updatePreviewForSample(const DragSample &sample) {
+-    const MonitorInfo mon = monitorForCursor(sample.cursorPos, sample.window.monitorId);
++    const auto output = std::find_if(m_monitors.cbegin(), m_monitors.cend(), [&](const MonitorInfo &monitor) {
++        return monitor.logicalBounds().contains(sample.cursorPos);
++    });
++    if (output == m_monitors.cend()) {
++        clearPreview();
++        return;
++    }
++    const MonitorInfo &mon = *output;
+@@ -278 +268 @@ void DragSnapController::updatePreviewForSample(const DragSample &sample) {
 -    const QString zone = SnapLayout::dragEdgeZone(sample.cursorPos, usable, m_edgeMargin, m_cornerSize);
 +    const QString zone = SnapLayout::dragEdgeZone(sample.cursorPos, mon.logicalBounds(), m_edgeMargin, m_cornerSize);
-@@ -285 +285 @@ void DragSnapController::updatePreviewForSample(const DragSample &sample) {
+@@ -285 +275 @@ void DragSnapController::updatePreviewForSample(const DragSample &sample) {
 -    const auto rect = SnapLayout::compute(zone, usable, m_metrics, sample.window.hasTitlebar);
 +    const auto rect = SnapLayout::compute(zone, usable, FrameMetrics{0, m_metrics.borderSize, m_metrics.titlebarHeight}, sample.window.hasTitlebar);
+diff --git a/src/dragsnap.h b/src/dragsnap.h
+index f05fa0b..9ed1187 100644
+--- a/src/dragsnap.h
++++ b/src/dragsnap.h
+@@ -49 +48,0 @@ private:
+-    MonitorInfo monitorForCursor(const QPoint &cursor, int fallbackMonitorId) const;
 diff --git a/src/hyprclient.cpp b/src/hyprclient.cpp
 index 25b6ba0..0c00927 100644
 --- a/src/hyprclient.cpp
@@ -139,13 +191,13 @@ index 23abad3..644f162 100644
 -        {"accent", QColor("#FFD60A")},  {"background", QColor("#0e0e10")}, {"foreground", QColor("#e6e6e9")},
 +        {"accent", QColor("#ffabd0")},  {"background", QColor("#302037")}, {"foreground", QColor("#fff0fa")},
 diff --git a/tests/winsnap_tests.cpp b/tests/winsnap_tests.cpp
-index 9dfaada..7b794a5 100644
+index 9dfaada..cb7d5d5 100644
 --- a/tests/winsnap_tests.cpp
 +++ b/tests/winsnap_tests.cpp
 @@ -389 +389 @@ private slots:
 -    void dragEdgeHotzonesDetectEdgesAndCorners() {
 +    void dragEdgeHotzonesDetectSidesAndTop() {
-@@ -397,5 +397,5 @@ private slots:
+@@ -397,5 +397,77 @@ private slots:
 -        QCOMPARE(SnapLayout::dragEdgeZone(QPoint(860, 1110), usable), QString("bottom"));
 -        QCOMPARE(SnapLayout::dragEdgeZone(QPoint(10, 50), usable), QString("top-left"));
 -        QCOMPARE(SnapLayout::dragEdgeZone(QPoint(1720, 50), usable), QString("top-right"));
@@ -156,23 +208,95 @@ index 9dfaada..7b794a5 100644
 +        QCOMPARE(SnapLayout::dragEdgeZone(QPoint(1720, 50), usable), QString("maximize"));
 +        QCOMPARE(SnapLayout::dragEdgeZone(QPoint(10, 1090), usable), QString("left"));
 +        QCOMPARE(SnapLayout::dragEdgeZone(QPoint(1720, 1090), usable), QString("right"));
-@@ -462 +462 @@ private slots:
++    }
++
++    void dragSnapUsesDestinationOutputAndIgnoresLayoutGaps() {
++        MonitorInfo wide;
++        wide.id = 1;
++        wide.name = "wide";
++        wide.pixelWidth = 3440;
++        wide.pixelHeight = 1440;
++        wide.scale = 1.25;
++        wide.reservedTop = 40;
++
++        MonitorInfo portrait;
++        portrait.id = 2;
++        portrait.name = "portrait";
++        portrait.pixelWidth = 2560;
++        portrait.pixelHeight = 1440;
++        portrait.scale = 1.5;
++        portrait.transform = 1;
++        portrait.x = -960;
++        portrait.y = 200;
++        portrait.reservedTop = 52;
++        portrait.reservedBottom = 20;
++        portrait.reservedLeft = 12;
++
++        DragSnapController ctrl;
++        ctrl.setLayoutContext({wide, portrait}, FrameMetrics{0, 2, 24});
++        bool visible = false;
++        QString output, zone;
++        QRect bounds;
++        SnapRect snapped;
++        int drops = 0;
++        connect(&ctrl, &DragSnapController::previewUpdated, this,
++                [&](bool show, const QString &name, const QRect &geometry, const QString &target, const SnapRect &) {
++                    visible = show;
++                    output = name;
++                    bounds = geometry;
++                    zone = target;
++                });
++        connect(&ctrl, &DragSnapController::snapRequested, this,
++                [&](const QString &, const QString &, const SnapRect &rect, const WindowGeometry &, bool, int) {
++                    snapped = rect;
++                    ++drops;
++                });
++
++        DragSample sample;
++        sample.ok = sample.hasWindow = sample.window.floating = sample.window.hasTitlebar = true;
++        sample.window.address = "0x123";
++        sample.window.monitorId = wide.id;
++        sample.window.width = 700;
++        sample.window.height = 500;
++        sample.cursorPos = QPoint(200, 8);
++        ctrl.onDragMove(sample, false);
++        QVERIFY(visible);
++        QCOMPARE(output, wide.name);
++        QCOMPARE(zone, QString("maximize"));
++        QCOMPARE(bounds, QRect(0, 0, 2752, 1152));
++
++        sample.cursorPos = QPoint(-200, 100);
++        ctrl.onDragMove(sample, false);
++        QVERIFY(!visible);
++        ctrl.onDragEnd(sample);
++        QCOMPARE(drops, 0);
++
++        sample.cursorPos = QPoint(-958, 700);
++        ctrl.onDragMove(sample, false);
++        QVERIFY(visible);
++        QCOMPARE(output, portrait.name);
++        QCOMPARE(zone, QString("left"));
++        QCOMPARE(bounds, QRect(-960, 200, 960, 1706));
++        ctrl.onDragEnd(sample);
++        QCOMPARE(drops, 1);
++        QCOMPARE(snapped.outerRect, QRect(-948, 252, 474, 1634));
+@@ -462 +534 @@ private slots:
 -        // Real drag to left edge -> preview Left Half -> drag up to corner -> Top Left -> release snaps!
 +        // Real drag to left edge -> preview Left Half -> drag up to top -> Maximize -> release snaps!
-@@ -469,2 +469,2 @@ private slots:
+@@ -469,2 +541,2 @@ private slots:
 -        ctrl.onSample(makeSample(10, 60, 800, 600, 10, 70));
 -        QCOMPARE(lastPreviewZone, QString("top-left"));
 +        ctrl.onSample(makeSample(10, 0, 800, 600, 10, 5));
 +        QCOMPARE(lastPreviewZone, QString("maximize"));
-@@ -472 +472 @@ private slots:
+@@ -472 +544 @@ private slots:
 -        ctrl.onMouseUp(makeSample(10, 60, 800, 600, 10, 70));
 +        ctrl.onMouseUp(makeSample(10, 0, 800, 600, 10, 5));
-@@ -477 +477 @@ private slots:
+@@ -477 +549 @@ private slots:
 -        QCOMPARE(snappedZone, QString("top-left"));
 +        QCOMPARE(snappedZone, QString("maximize"));
-@@ -480 +480 @@ private slots:
+@@ -480 +552 @@ private slots:
 -        QCOMPARE(snappedRect.x, 12);
 +        QCOMPARE(snappedRect.x, 2);
-@@ -818 +818 @@ private slots:
+@@ -818 +890 @@ private slots:
 -        QCOMPARE(theme.accent(), QColor("#FFD60A"));
 +        QCOMPARE(theme.accent(), QColor("#ffabd0"));
